@@ -9,6 +9,7 @@ import traceback
 import asyncio
 import logging
 from locust import runners
+from studio_actions import *
 
 class createcompute(PlaywrightUser):
 
@@ -52,32 +53,17 @@ class createcompute(PlaywrightUser):
             await exception_handling("Failed to Authenticate", user)
             raise
 
-        async with event(self, "03: Navigating to SAS Studio"):
-            self.logger.info(f"Navigating to SAS Studio")
-            await page.goto("/SASStudio/" , timeout=60000)
-            timestamp = random.randint(1000, 9999)
-           
-        async with event(self, "04: Creating SAS Studio compute Context"):
-          try:  
-            self.logger.info(f"Start: Creating Studio Compute Context")
-            await expect(page.get_by_test_id("appHeaderToolbar-studioActiveServerObjectMarker").locator("svg")).not_to_be_visible(timeout=60000)
-            await expect(page.get_by_test_id("appHeaderToolbar-studioActiveServerButton")).to_be_visible(timeout=60000) 
-            time.sleep(3) 
-            self.logger.info(f"Closing the Start Page Tab")
-            await page.get_by_test_id("tab-0").get_by_text("Start Page").click()
-            await page.locator(".sas-icon.sas_components-SVG-SVG_svg.sas_components-SVG-SVG_icon.sas_components-Icon-Icon_icon > .CloseTab").click()
-            self.logger.info(f"Opening the New SAS Program Tab")
-            await page.get_by_test_id("appHeaderToolbar-new-button").click()
-            await page.get_by_test_id("appHeaderToolbar-sascode-text").click()   
-            await page.get_by_test_id("tab-group-bar-_root_").get_by_text("SAS Program.sas").click()
-            await page.locator(".view-line").first.click()
-            self.logger.info(f"Waiting for runButton to be enabled")
-            await expect(page.get_by_test_id("programViewPane-toolbar-runButton")).to_be_enabled(timeout=60000)
-            self.logger.info(f"Finished Creating Studio Compute Context")
-          except:
-            await exception_handling("Failed to create compute context", user)
-            raise
+        async with event(self, "02: Navigating to SAS Studio"):
+            self.logger.info("Navigating to SAS Studio")
+            await page.goto("/SASStudio/", timeout=60000)
 
+        async with event(self, "03: Creating SAS Studio compute Context"):
+            try:
+                await create_compute_context(page, self.logger)
+            except Exception:
+                await exception_handling("Failed to create compute context", self.user)
+                raise
+            
         async with event(self, "05: Adding 5 second sleep time to capture logs"):
           self.logger.info(f"This test is very quick and finishes fast.")
           self.logger.info(f"In a multiuser setup the tests finishes before the logs get written.")

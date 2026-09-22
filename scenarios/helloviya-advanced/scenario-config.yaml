@@ -22,3 +22,6 @@ scenario-config:
     - type: common
       path: framework/execution/common
       file: scenario_utils.py  
+    - type: common
+      path: framework/execution/common
+      file: studio_actions.py  

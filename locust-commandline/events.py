@@ -21,6 +21,7 @@ from playwright.async_api import Page, expect, async_playwright, TimeoutError as
 from locust_plugins.csvreader import CSVReader
 from dotenv import load_dotenv, dotenv_values 
 import csv
+import threading
 
 
 #PlaywrightUser.headless = True 
@@ -32,14 +33,18 @@ try:
         with open(csv_file_path, 'r', newline='', encoding='utf-8') as csvfile:
             csv_reader = csv.reader(csvfile)
             user_list = list(csv_reader)
+        print(f"[DEBUG] Loaded {len(user_list)} rows from {csv_file_path}")
 except FileNotFoundError:
         print(f"Error: File not found at {csv_file_path}")
+        user_list = []  # ensure user_list always exists, even if the file is missing
 except Exception as e:
         print(f"An error occurred: {e}")
+        user_list = []
 
 
 
 usernames = [] # This list will be sent to each user chunked by the number of users, initialize as empty array
+usernames_lock = threading.Lock() # Protects usernames from concurrent pop() calls across simulated users
 
 def setup_test_users(environment, msg, **kwargs):
     # Fired when the worker receives a message of type 'test_users'
@@ -63,12 +68,11 @@ def on_locust_init(environment, **_kwargs):
     if not isinstance(environment.runner, WorkerRunner):
         environment.runner.register_message("acknowledge_users", on_acknowledge)
 
-
 @events.test_start.add_listener
 def on_test_start(environment, **_kwargs):
     # When the test is started, evenly divides list between
     # worker nodes to ensure unique data across threads
-    if not isinstance(environment.runner, WorkerRunner):
+    if isinstance(environment.runner, MasterRunner):
         users = user_list
 
         worker_count = environment.runner.worker_count
@@ -88,6 +92,8 @@ def on_test_start(environment, **_kwargs):
     elif not isinstance(environment.runner, WorkerRunner):
         # LocalRunner: single process, no workers to message — use all users directly
         usernames.extend(map(lambda u: u, user_list))
+
+    print(f"[DEBUG] on_test_start finished: usernames list has {len(usernames)} entries")
 
 
 @events.quitting.add_listener

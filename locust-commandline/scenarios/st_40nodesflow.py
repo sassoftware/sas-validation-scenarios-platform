@@ -8,97 +8,82 @@ from locust_plugins.users.playwright import PlaywrightUser, pw, event, PageWithR
 import traceback
 import asyncio
 import logging
-from locust import runners
+from locust import runners, user
+from studio_actions import *
+
 
 class st_40nodesflow(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
     TIMEOUT_SHORT = 20000
-    TIMEOUT_LONG =  60000
+    TIMEOUT_LONG = 60000
 
     @task
     @pw
-    async def test_st_40nodesflow(self, page: PageWithRetry):
+    async def st_40nodesflow_test(self, page: PageWithRetry):
+
+        # Lazily assign a user/password once per browser session, the first
+        # time this session's task executes. We do this here (rather than in
+        # on_start) because this Playwright plugin executes on_start and the
+        # @pw-decorated task on two different underlying objects — an
+        # instance attribute set in on_start is not visible from the task.
+        # The hasattr check means each session still only picks a username
+        # once and reuses it across subsequent iterations of the same task.
+        if not hasattr(self, "user"):
+            with usernames_lock:
+                if len(usernames) == 0:
+                    self.logger.info("No more users in the list, skipping this run")
+                    return
+                user_ray = usernames.pop(random.randrange(len(usernames)))
+            self.user = user_ray[0]
+            self.password = user_ray[1]
 
         browser = self.browser
         context = self.browser_context
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
-        if len(usernames) == 0:
-            self.logger.info(f"No more users in the list, exiting as success")
-            exit(0)
-
-        user_ray = usernames.pop(random.randrange(len(usernames)))
-        user = user_ray[0]
-        password = user_ray[1]
 
         async with event(self, "01: Starting New SAS st_40nodesflow tests"):
-          try:  
-            self.logger.info(f"Authenticating to SASLogon")
-            await ldap_auth(page, user, password)
-            self.logger.info(f"Authentication Successful")
-          except:
-            await exception_handling("Failed to Authenticate", user)
-            raise        
+            try:
+                self.logger.info("Authenticating to SASLogon")
+                await ldap_auth(page, self.user, self.password)
+                self.logger.info("Authentication Successful")
+            except Exception:
+                await exception_handling("Failed to Authenticate", self.user)
+                raise
 
-        async with event(self, "01: Navigating to SAS Studio"):
-            self.logger.info(f"Navigating to SAS Studio")
-            await page.goto("/SASStudio/" , timeout=60000)
-            timestamp = random.randint(1000, 9999)
-           
+        async with event(self, "02: Navigating to SAS Studio"):
+            self.logger.info("Navigating to SAS Studio")
+            await page.goto("/SASStudio/", timeout=60000)
+
         async with event(self, "03: Creating SAS Studio compute Context"):
-          try:  
-            self.logger.info(f"Start: Creating Studio Compute Context")
-            await page.get_by_test_id("appHeaderToolbar-new-button").click()
-            await page.get_by_test_id("appHeaderToolbar-sascode-text").click()   
-            await page.get_by_test_id("tab-group-bar-_root_").get_by_text("SAS Program.sas").click()
-            await expect(page.get_by_test_id("appHeaderToolbar-studioActiveServerObjectMarker").locator("svg")).not_to_be_visible(timeout=60000)
-            await expect(page.get_by_test_id("appHeaderToolbar-studioActiveServerButton")).to_be_visible(timeout=60000) 
-            await page.get_by_test_id("tab-group-bar-_root_").get_by_text("SAS Program.sas").click()
-            await expect(page.get_by_test_id("programViewPane-toolbar-runButton")).to_be_enabled(timeout=60000)
-            self.logger.info(f"Finished Creating Studio Compute Context")
-          except:
-            await exception_handling("Failed to create compute context", user)
-            raise
+            try:
+                await create_compute_context(page, self.logger)
+            except Exception:
+                await exception_handling("Failed to create compute context", self.user)
+                raise
 
-        async with event(self,"04: Run Data Flow"):
-          try:
-            self.logger.info(f"Starting to Run Data Flow")
-            self.logger.info(f'Starting to open 40nodes.flw')
-            await page.get_by_test_id("appHeaderToolbar-open").click()
-            await page.get_by_role("button", name="SAS Folders SAS Content").dblclick()
+        async with event(self, "04: Running 40nodes.flw Data Flow"):
+            flow_name = "40nodes.flw"
+            try:
+                await run_flow(page, self.logger, flow_name)
+            except Exception:
+                await exception_handling(f"Failed to run {flow_name} Data Flow", self.user)
+                raise
+        
+        
+        async with event(self, "06: Signing Out"):
+            try:
+                await sign_out(page, self.logger)
+            except Exception:
+                await exception_handling("Failed to Sign Out", self.user)
+                raise
 
-            await page.get_by_role("rowgroup").filter(has_text="My FolderMy FavoritesFolder").click()
-            await page.get_by_test_id("explorer-dialog-folder-tree").get_by_text("SAS Content", exact=True).first.dblclick()
+           
+ 
 
-            await page.get_by_test_id("member-list-grid-wrapper").get_by_text("Public").dblclick()
-            await page.get_by_test_id("member-list-grid-wrapper").get_by_text("40nodes.flw").click()
-            await page.get_by_test_id("file-folder-dialog-firstButton").click()
-            self.logger.info(f"Finished opening 40nodes.flw program")
-            self.logger.info(f"Data Flow: 40nodes.flw successfully opened")
-            await page.get_by_test_id("tab-2").get_by_text("40nodes.flw").click()
-            await page.get_by_test_id("flowtoolbar-runButton").click()
-            self.logger.info(f"Clicked on Run to run the data flow")
-            time.sleep(3)
-            await expect(page.get_by_test_id("tab-2").get_by_label("Processing").locator("svg")).not_to_be_visible(timeout=500000)
-            await expect(page.get_by_test_id("flowtoolbar-runButton")).to_be_visible(timeout=120000)
-            self.logger.info(f"Data Flow progress bar is no longer visible")
-            #await page.locator("iframe[title=\"SAS® Studio\"]").content_frame.get_by_role("tab", name="Submitted Code and Results").locator("div").nth(1).click()
-            self.logger.info(f"Finished Runing 40nodes Data Flow")
-          except:
-            await exception_handling(f"Failed to run 40nodes Data Flow", user)
-            raise
 
-        async with event(self, "04: Signing Out"):
-          try:  
-            self.logger.info(f"Start: Signing Out from SAS Studio")
-            await page.locator(".sas_components-Banner-Banner_avatar-container").click()
-            await page.get_by_text("Sign out").click()
-            await expect(page.get_by_role("heading", name="You have signed out.")).to_be_visible(timeout=60000)
-            self.logger.info(f"Successfully Signed Out")
-          except:
-            await exception_handling(f"Failed to Sign Out", user)
-            raise
+
 
  
