@@ -13,7 +13,6 @@ import logging
 from locust import runners, user
 from studio_actions import *
 
-
 class st_copilot01(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
@@ -46,26 +45,16 @@ class st_copilot01(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        async with event(self, "01: Starting New SAS st_copilot01 tests"):
-            try:
-                self.logger.info("Authenticating to SASLogon")
-                await ldap_auth(page, self.user, self.password)
-                self.logger.info("Authentication Successful")
-            except Exception:
-                await exception_handling("Failed to Authenticate", self.user)
-                raise
+        self.logger.info(f"Starting new st_copilot01_test for user {self.user}")
 
+        async with event(self, "01: Authentication to /SASLogon"):
+            await ldap_auth(page, self.user, self.password)
+ 
         async with event(self, "02: Navigating to SAS Studio"):
-            self.logger.info("Navigating to SAS Studio")
-            await page.goto("/SASStudio/", timeout=60000)
+            await sas_studio_nav(page, self.logger, self.user)
 
         async with event(self, "03: Creating SAS Studio compute Context"):
-            try:
-                await create_compute_context(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to create compute context", self.user)
-                raise
-
+            await create_compute_context(page, self.logger, self.user)
     
         async with event(self,"03: Copilot Prompts"):
             self.logger.info("Navigating to SAS Viya Copilot")            
@@ -115,13 +104,12 @@ class st_copilot01(PlaywrightUser):
                 return response_text
 
             # --- Second message: complex code-generation request (longer timeout) ---
-            code_gen_message = ("Write a complete SAS program that simulates 1,000,000 customer records with variables for age, income, region, purchase history, and churn status. Clean the data, handle missing values, and then run PROC MEANS, PROC FREQ, PROC REG, and PROC LOGISTIC analyses. Export the results to Excel, and add detailed comments on every step explaining what it does and why. Use correct SAS syntax and SAS supported functions")
+            code_gen_message = ("Write a complete SAS program that simulates 1,000,000 customer records with variables for age, income, region, purchase history, and churn status. Clean the data, handle missing values, and then run PROC MEANS, PROC FREQ, PROC REG, and PROC LOGISTIC analyses. Add detailed comments on every step explaining what it does and why. Use correct SAS syntax and SAS supported functions")
             self.logger.info(f"Sending code generation message to Copilot: {code_gen_message}")
 
             reply_2 = await send_message_and_get_reply(code_gen_message, busy_timeout=180_000)
             self.logger.info(f"Reply 2: {reply_2}")
             await asyncio.sleep(10)  # wait for the code block to render
-
 
         async with event(self,"04: Applying generated code to the editor"):
             self.logger.info("Applying generated code to the editor")
@@ -171,14 +159,9 @@ class st_copilot01(PlaywrightUser):
             await page.get_by_test_id("file-folder-dialog-firstButton").click()
             time.sleep(5)
 
-
         async with event(self, "06: Signing Out"):
-            try:
-                await sign_out(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to Sign Out", self.user)
-                raise
-
+            await sign_out(page, self.logger, self.user)
+ 
            
 
 

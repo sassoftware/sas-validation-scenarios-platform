@@ -44,43 +44,23 @@ class st_40nodesflow(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        async with event(self, "01: Starting New SAS st_40nodesflow tests"):
-            try:
-                self.logger.info("Authenticating to SASLogon")
-                await ldap_auth(page, self.user, self.password)
-                self.logger.info("Authentication Successful")
-            except Exception:
-                await exception_handling("Failed to Authenticate", self.user)
-                raise
+        self.logger.info(f"Starting new st_40nodesflow_test for user {self.user}")
 
+        async with event(self, "01: Authentication to /SASLogon"):
+            await ldap_auth(page, self.user, self.password)
+ 
         async with event(self, "02: Navigating to SAS Studio"):
-            self.logger.info("Navigating to SAS Studio")
-            await page.goto("/SASStudio/", timeout=60000)
+            await sas_studio_nav(page, self.logger, self.user)
 
         async with event(self, "03: Creating SAS Studio compute Context"):
-            try:
-                await create_compute_context(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to create compute context", self.user)
-                raise
+            await create_compute_context(page, self.logger, self.user)
 
         async with event(self, "04: Running 40nodes.flw Data Flow"):
             flow_name = "40nodes.flw"
-            try:
-                await run_flow(page, self.logger, flow_name)
-            except Exception:
-                await exception_handling(f"Failed to run {flow_name} Data Flow", self.user)
-                raise
-        
+            await run_flow(page, self.logger, flow_name, self.user)        
         
         async with event(self, "06: Signing Out"):
-            try:
-                await sign_out(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to Sign Out", self.user)
-                raise
-
-           
+            await sign_out(page, self.logger, self.user)
  
 
 

@@ -11,7 +11,7 @@ import logging
 from locust import runners
 from studio_actions import create_compute_context, file_upload_dialog, server_navigation, sign_out
 
-class NewStudio(PlaywrightUser):
+class st_file_server_nav(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -20,7 +20,7 @@ class NewStudio(PlaywrightUser):
 
     @task
     @pw
-    async def NewStudio_test(self, page: PageWithRetry):
+    async def st_file_server_nav_test(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -43,25 +43,16 @@ class NewStudio(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        async with event(self, "01: Starting New SAS Studio tests"):
-            try:
-                self.logger.info("Authenticating to SASLogon")
-                await ldap_auth(page, self.user, self.password)
-                self.logger.info("Authentication Successful")
-            except Exception:
-                await exception_handling("Failed to Authenticate", self.user)
-                raise
+        self.logger.info(f"Starting new  for user {self.user}")   
 
+        async with event(self, "01: Authentication to /SASLogon"):
+            await ldap_auth(page, self.user, self.password)
+ 
         async with event(self, "02: Navigating to SAS Studio"):
-            self.logger.info("Navigating to SAS Studio")
-            await page.goto("/SASStudio/", timeout=60000)
+            await sas_studio_nav(page, self.logger, self.user)
 
         async with event(self, "03: Creating SAS Studio compute Context"):
-            try:
-                await create_compute_context(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to create compute context", self.user)
-                raise
+            await create_compute_context(page, self.logger, self.user)
 
         async with event(self, "04: File Upload Dialog"):
             await file_upload_dialog(page, self.logger)
@@ -70,11 +61,8 @@ class NewStudio(PlaywrightUser):
             await server_navigation(page, self.logger)
 
         async with event(self, "06: Signing Out"):
-            try:
-                await sign_out(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to Sign Out", self.user)
-                raise
+            await sign_out(page, self.logger, self.user)
+ 
 
            
  

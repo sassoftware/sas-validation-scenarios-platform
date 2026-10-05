@@ -20,7 +20,7 @@ class createcompute(PlaywrightUser):
 
     @task
     @pw
-    async def test_createcompute(self, page: PageWithRetry):
+    async def createcompute_test(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -43,35 +43,16 @@ class createcompute(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        async with event(self, "01: Navigating to /SASLogon URL"):
-          try:
-            self.logger.info(f"Navigating to /SASLogon url")
-            await page.goto("/SASLogon/home")
-            await expect(page.get_by_label("SAS logo")).to_be_visible()
-            await expect(page.get_by_label("User ID:")).to_be_visible()
-          except:
-            await exception_handling("Unable to access /SASLogon url", user)
-            raise
-         
-        async with event(self, "02: Authenticating to /SASLogon "):
-          try:  
-            self.logger.info(f"Authenticating to SASLogon")
-            await ldap_auth(page, self.user, self.password)
-            self.logger.info(f"Authentication Successful")
-          except:
-            await exception_handling("Failed to Authenticate", user)
-            raise
+        self.logger.info(f"Starting new createcompute_test for user {self.user}")
 
+        async with event(self, "01: Authentication to /SASLogon"):
+            await ldap_auth(page, self.user, self.password)
+ 
         async with event(self, "02: Navigating to SAS Studio"):
-            self.logger.info("Navigating to SAS Studio")
-            await page.goto("/SASStudio/", timeout=60000)
+            await sas_studio_nav(page, self.logger, self.user)
 
         async with event(self, "03: Creating SAS Studio compute Context"):
-            try:
-                await create_compute_context(page, self.logger)
-            except Exception:
-                await exception_handling("Failed to create compute context", self.user)
-                raise
+            await create_compute_context(page, self.logger, self.user)
             
         async with event(self, "05: Adding 5 second sleep time to capture logs"):
           self.logger.info(f"This test is very quick and finishes fast.")
@@ -80,21 +61,7 @@ class createcompute(PlaywrightUser):
           time.sleep(5)
 
         async with event(self, "06: Signing Out"):
-          try:  
-            self.logger.info(f"Start: Signing Out from SAS Studio")
-            await page.locator(".sas_components-Banner-Banner_avatar-container").click()
-            await page.get_by_text("Sign out").click()
-            try:
-               await page.get_by_role("button", name="Discard and exit").click(timeout=6000)
-            except PlaywrightTimeoutError:
-               print("Discard and Exit dialog.") 
-               pass           
-            await expect(page.get_by_role("heading", name="You have signed out.")).to_be_visible(timeout=60000)
-            self.logger.info(f"Successfully Signed Out")
-          except:
-            await exception_handling(f"Failed to Sign Out", user)
-            raise
-
+            await sign_out(page, self.logger, self.user)
 
 
 

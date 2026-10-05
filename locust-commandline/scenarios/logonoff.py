@@ -19,7 +19,7 @@ class logonoff(PlaywrightUser):
 
     @task
     @pw
-    async def test_logonoff (self, page: PageWithRetry):
+    async def logonoff_test (self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -42,6 +42,8 @@ class logonoff(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
+        self.logger.info(f"Starting new logonoff_test for user {self.user}")
+
         async with event(self, "01: Navigating to /SASLogon URL"):
           try:
             self.logger.info(f"Navigating to /SASLogon url")
@@ -52,14 +54,8 @@ class logonoff(PlaywrightUser):
             await exception_handling("Unable to access /SASLogon url", user)
             raise
          
-        async with event(self, "02: Authenticating to /SASLogon "):
-          try:  
-            self.logger.info(f"Authenticating to SASLogon")
+        async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
-            self.logger.info(f"Authentication Successful")
-          except:
-            await exception_handling("Failed to Authenticate", user)
-            raise
  
         async with event(self, "03: Adding 5sec sleep time to capture logs"):
           self.logger.info(f"This test is very quick and finishes in less that a second.")
