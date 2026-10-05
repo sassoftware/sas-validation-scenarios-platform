@@ -1,16 +1,16 @@
 workload-definitions:
   workload-definition-specs:
-    - name: mixed-load 
-      description: Mixed Load Validation Scenario
+    - name: studio-loadtests 
+      description: SAS Studio Load Tests Validation Scenario
       custom-resource-spec:
         namespace: testing
-        config-map-name: mixed-laod-map
+        config-map-name: studio-loadtests-map
         k8s-operator: locust-k8s-operator.yaml
         workloads:
-          - name: mixed-load
-            scenario-config: application-scenarios/sas-studio/scenario-config.yaml
-            path: application-scenarios/sas-studio/tests
-            task: st_loadtest.py
+          - name: studio-loadtests
+            scenario-config: loadtest-scenarios/studio-only/scenario-config.yaml
+            path: loadtest-scenarios/studio-only/tests
+            task: studio_loadtest.py
             csv: stats.csv
             users: 10
             spawn-rate: 3
