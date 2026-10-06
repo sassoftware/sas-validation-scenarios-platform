@@ -1,0 +1,25 @@
+schema-version: "1"
+name: platform-scenarios
+version: 2026.08.0
+viya-cadence: "2026.08"
+repository: aat/sas-validation-scenarios-platform
+
+scenarios:
+  - id: helloviya-simple
+    path: scenarios/helloviya-simple
+  - id: helloviya-advanced
+    path: scenarios/helloviya-advanced
+  - id: sas-studio
+    path: scenarios/application-scenarios/sas-studio
+  - id: sas-visual-analytics
+    path: scenarios/application-scenarios/sas-visual-analytics
+  - id: sas-viya-cli
+    path: scenarios/technology-scenarios/sas-viya-cli
+  - id: compute
+    path: scenarios/technology-scenarios/compute
+  - id: loadtest-studio-only
+    path: scenarios/loadtest-scenarios/studio-only
+  - id: loadtest-visual-analytics-only
+    path: scenarios/loadtest-scenarios/visual-analytics-only
+  - id: sas-insurance-cap-mgt
+    path: scenarios/solution-scenarios/sas-insurance-cap-mgt

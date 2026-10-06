@@ -1,4 +1,14 @@
 scenario-config:
+  id: helloviya-simple
+  display-name: Hello Viya Simple
+  runtime: locust
+  entrypoints:
+    - tests/logonoff.py
+    - tests/createcompute.py
+  workload-definitions:
+    - workload-definitions/helloviya-simple-wrkld-def.yaml
+  required-resources: []
+
   name: hello-viya-simple
   description: Simple logon and logoff test using saslogon
   dependencies:

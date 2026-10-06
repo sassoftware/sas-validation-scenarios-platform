@@ -1,4 +1,11 @@
 scenario-config:
+  id: loadtest-visual-analytics-only
+  display-name: Load Test - SAS Visual Analytics Only
+  runtime: locust
+  entrypoints: []
+  workload-definitions: []
+  required-resources: []
+
   name: sas-studio
   description: SAS Studio scenarios
   dependencies:

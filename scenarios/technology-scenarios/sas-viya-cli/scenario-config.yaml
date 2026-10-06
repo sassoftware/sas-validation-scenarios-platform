@@ -1,4 +1,14 @@
 scenario-config:
+  id: sas-viya-cli
+  display-name: SAS Viya CLI Batch
+  runtime: locust
+  entrypoints:
+    - tests/test.py
+  workload-definitions:
+    - workload-definitions/sas-viya-cli-wrkld-def.yaml
+  required-resources:
+    - scenarios/technology-scenarios/sas-viya-cli/resources/test.sas
+
   name: sas-viya-cli-batch
   description: SAS viya cli batch tests
   dependencies:

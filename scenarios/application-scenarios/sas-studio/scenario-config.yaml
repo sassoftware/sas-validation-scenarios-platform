@@ -1,4 +1,26 @@
 scenario-config:
+  id: sas-studio
+  display-name: SAS Studio
+  runtime: locust
+  entrypoints:
+    - tests/st_runsleep01.py
+    - tests/st_runsleep02.py
+    - tests/st_queryflow.py
+    - tests/st_40nodesflow.py
+    - tests/st_analystoptimizeflow.py
+    - tests/st_copilot01.py
+    - tests/st_copilot02.py
+    - tests/st_file_server_nav.py
+    - tests/st_switchContexts.py
+  workload-definitions:
+    - workload-definitions/sas-studio-wrkld-def.yaml
+  required-resources:
+    - resources/sas_program/sleep_20.sas
+    - resources/sas_program/sleep_40.sas
+    - resources/dataflows/queryFlow.flw
+    - resources/dataflows/40nodes.flw
+    - resources/dataflows/flow_from_analyst_optimize.flw
+
   name: sas-studio
   description: SAS Studio scenarios
   dependencies:

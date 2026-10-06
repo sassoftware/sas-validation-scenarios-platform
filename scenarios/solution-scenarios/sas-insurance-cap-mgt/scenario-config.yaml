@@ -1,4 +1,15 @@
 scenario-config:
+  id: sas-insurance-cap-mgt
+  display-name: SAS Insurance Capital Management
+  runtime: locust
+  entrypoints:
+    - tests/icm_batch.py
+  workload-definitions:
+    - workload-definitions/solutions/sas-insu-cap-mgt-wkld-def.yaml
+  required-resources:
+    - scenarios/solution-scenarios/sas-insurance-cap-mgt/resources/icm_batch.sas
+    - resources/solutions/ICM/python.zip
+
   name: sas-viya-cli-batch
   description: SAS viya cli batch tests
   dependencies:

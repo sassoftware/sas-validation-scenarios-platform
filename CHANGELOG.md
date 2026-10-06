@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to the scenario packages published from this repository are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow the cadence release scheme `YYYY.MM.PATCH`. `YYYY.MM` is the SAS Viya cadence
+the package targets.
+
+## [Unreleased]
+
+Development toward SAS Viya cadence **2026.08**. Content synced from `aat/sas-validation-scenarios`
+branch `2026-08-Dev`.
+
+### Added
+
+- Initial scenario package. It is split from `validation-scenarios/` in the `sas-validation-scenarios`
+  repository with `git subtree split`, so the upstream history is kept and new upstream commits can be merged in
+  (`tools/sync-from-framework.sh`).
+- Package structure: root `release-manifest.yaml`, `scenarios/`, `workload-definitions/`, `resources/`.
+- Package manifest fields (`id`, `display-name`, `runtime`, `entrypoints`, `workload-definitions`,
+  `required-resources`) added to each scenario's existing `scenario-config.yaml`.
+- Nine scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-studio`, `sas-visual-analytics`,
+  `sas-viya-cli`, `compute`, `loadtest-studio-only`, `loadtest-visual-analytics-only`, `sas-insurance-cap-mgt`.
+- SAS Studio tests from 2026-08-Dev: `st_copilot01`, `st_copilot02`, `st_file_server_nav`, `st_switchContexts`.
+  They depend on the framework's `studio_actions.py`.
+- `tools/validate_package.py` (shared validator), `tools/build_package.sh` (reproducible archive),
+  `.gitlab-ci.yml` (GitLab release with Generic Package Registry assets) and a GitHub Actions workflow for mirrors.
+
+### Removed
+
+- Framework-only files from upstream `validation-scenarios/` (workload generation scripts, global config and user
+  templates, `locust-commandline/`, setup docs), listed in `tools/sync-exclude.txt`.
+
+### Known issues
+
+- `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails resolving their `cli-profile` dependency.
+- `compute` and `loadtest-visual-analytics-only` have no tests yet.
