@@ -1,0 +1,13 @@
+# Paths (relative to the upstream validation-scenarios/ folder) that belong to the execution
+# framework and are intentionally absent from this repository. tools/sync-from-framework.sh
+# deletes them again whenever an upstream merge reintroduces or modifies them.
+generateWorkloads.sh
+global-config-model-studio-advanced.yaml.template
+global-config-simple.yaml.template
+initUserNames.sh
+initValidationScenarios.sh
+locust-commandline
+README-ResourceSetup.md
+TROUBLESHOOTING.md
+users.csv.template
+workload-overrides.yaml.template
