@@ -19,8 +19,10 @@ branch `2026-08-Dev`.
 - Package structure: root `release-manifest.yaml`, `scenarios/`, `workload-definitions/`, `resources/`.
 - Package manifest fields (`id`, `display-name`, `runtime`, `entrypoints`, `workload-definitions`,
   `required-resources`) added to each scenario's existing `scenario-config.yaml`.
-- Nine scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-studio`, `sas-visual-analytics`,
-  `sas-viya-cli`, `compute`, `loadtest-studio-only`, `loadtest-visual-analytics-only`, `sas-insurance-cap-mgt`.
+- Seven registered scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-studio`, `sas-visual-analytics`,
+  `sas-viya-cli`, `loadtest-studio-only`, `sas-insurance-cap-mgt`.
+- `technology-scenarios/compute` and `loadtest-scenarios/visual-analytics-only` are shipped but not registered
+  in the manifest yet because they have no tests.
 - SAS Studio tests from 2026-08-Dev: `st_copilot01`, `st_copilot02`, `st_file_server_nav`, `st_switchContexts`.
   They depend on the framework's `studio_actions.py`.
 - `tools/validate_package.py` (shared validator), `tools/build_package.sh` (reproducible archive),
@@ -34,4 +36,5 @@ branch `2026-08-Dev`.
 ### Known issues
 
 - `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails resolving their `cli-profile` dependency.
-- `compute` and `loadtest-visual-analytics-only` have no tests yet.
+- The ICM workload definition in `workload-definitions/solutions/` is not discovered by name by the framework.
+- `1_all-basic` and `3_all-basic` workload definitions share the name `all-basic-scenarios`.

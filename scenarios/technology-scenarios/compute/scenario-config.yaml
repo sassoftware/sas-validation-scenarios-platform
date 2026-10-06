@@ -1,11 +1,4 @@
 scenario-config:
-  id: compute
-  display-name: Compute
-  runtime: locust
-  entrypoints: []
-  workload-definitions: []
-  required-resources: []
-
   name: compute
   description: Runs complex compute intensive workloads.
   dependencies:

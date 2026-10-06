@@ -15,11 +15,7 @@ scenarios:
     path: scenarios/application-scenarios/sas-visual-analytics
   - id: sas-viya-cli
     path: scenarios/technology-scenarios/sas-viya-cli
-  - id: compute
-    path: scenarios/technology-scenarios/compute
   - id: loadtest-studio-only
     path: scenarios/loadtest-scenarios/studio-only
-  - id: loadtest-visual-analytics-only
-    path: scenarios/loadtest-scenarios/visual-analytics-only
   - id: sas-insurance-cap-mgt
     path: scenarios/solution-scenarios/sas-insurance-cap-mgt

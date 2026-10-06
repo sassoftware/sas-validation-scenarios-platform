@@ -121,7 +121,7 @@ def main() -> int:
                 if test_file.resolve() not in declared and test_file.stem not in imported:
                     warnings.append(f"[{scenario_id}] {test_file.relative_to(root)} is not listed in entrypoints")
         if not entrypoints:
-            warnings.append(f"[{scenario_id}] declares no entrypoints")
+            errors.append(f"[{scenario_id}] declares no entrypoints; the framework requires at least one")
 
     for config_path in sorted((root / "scenarios").rglob("scenario-config.yaml")):
         if config_path.parent.resolve() not in registered_paths:

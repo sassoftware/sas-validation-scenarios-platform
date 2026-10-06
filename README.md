@@ -26,13 +26,16 @@ tools/                       # validation, packaging and upstream-sync scripts (
 | `sas-studio` | `scenarios/application-scenarios/sas-studio` | 9 |
 | `sas-visual-analytics` | `scenarios/application-scenarios/sas-visual-analytics` | 1 |
 | `sas-viya-cli` | `scenarios/technology-scenarios/sas-viya-cli` | 1 |
-| `compute` | `scenarios/technology-scenarios/compute` | 0 (placeholder) |
 | `loadtest-studio-only` | `scenarios/loadtest-scenarios/studio-only` | 1 (imports 3 user modules) |
-| `loadtest-visual-analytics-only` | `scenarios/loadtest-scenarios/visual-analytics-only` | 0 (placeholder) |
 | `sas-insurance-cap-mgt` | `scenarios/solution-scenarios/sas-insurance-cap-mgt` | 1 |
 
 `workload-definitions/1_all-basic-wrkld-def.yaml` and `3_all-basic-wrkld-def.yaml` are aggregate
 definitions that cover several scenarios, so no single scenario owns them.
+
+`scenarios/technology-scenarios/compute` and `scenarios/loadtest-scenarios/visual-analytics-only` are synced
+from upstream and shipped in the archive. They are **not registered** in `release-manifest.yaml` because they
+have no tests yet, and the framework requires at least one entrypoint. Register them once tests land. Until
+then `tools/validate_package.py` warns that they're unregistered.
 
 ## Versioning and cadence
 
@@ -155,11 +158,13 @@ done
 
 ## Known issues
 
-- `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails resolving their `cli-profile` dependency.
-  The declared path doesn't match the framework's template location.
+- `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails. Their `cli-profile` dependency points
+  to `framework/execution/common/config.json`, which the framework doesn't ship.
+- The framework only discovers workload definitions at the top level of `workload-definitions/`.
+  `solutions/sas-insu-cap-mgt-wkld-def.yaml` is not listed by name; pass it as a file path instead.
+- `1_all-basic-wrkld-def.yaml` and `3_all-basic-wrkld-def.yaml` both declare the workload name
+  `all-basic-scenarios`.
 - `loadtest-scenarios/studio-only` and `visual-analytics-only` both declare the legacy `name: sas-studio`.
-  Their manifest ids are distinct.
-- `compute` and `loadtest-visual-analytics-only` have no tests yet.
 
 ## License
 
