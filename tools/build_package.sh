@@ -29,7 +29,8 @@ find "$staging/$package" \( -name .DS_Store -o -name __pycache__ -o -name '*.pyc
   -czf "$out_dir/${package}.tar.gz" "$package")
 (cd "$out_dir" && "${sha[@]}" "${package}.tar.gz" > "${package}.tar.gz.sha256")
 
-if ! "$tar_bin" -tzf "$out_dir/${package}.tar.gz" | grep -qx "${package}/release-manifest.yaml"; then
+listing="$("$tar_bin" -tzf "$out_dir/${package}.tar.gz")"
+if ! grep -qx "${package}/release-manifest.yaml" <<<"$listing"; then
   echo "Archive is missing release-manifest.yaml" >&2
   exit 1
 fi
