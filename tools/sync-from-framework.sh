@@ -46,7 +46,7 @@ if ! git -C "$framework_dir" rev-parse --verify --quiet "$upstream_ref" >/dev/nu
   upstream_ref="$upstream_branch"
 fi
 echo "==> Splitting $prefix/ from $upstream_ref"
-split_rev="$(git -C "$framework_dir" subtree split --quiet --prefix="$prefix" "$upstream_ref")"
+split_rev="$(git -C "$framework_dir" subtree split -q --prefix="$prefix" "$upstream_ref" 2>/dev/null)"
 git -C "$framework_dir" branch --force "split/$upstream_branch" "$split_rev" >/dev/null
 echo "    split/$upstream_branch -> $split_rev"
 
