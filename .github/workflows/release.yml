@@ -1,10 +1,12 @@
-# Kept for a GitHub mirror of this repository. The primary pipeline is .gitlab-ci.yml.
+# Kept for a GitHub mirror of this repository. GitLab releases are published with tools/release_gitlab.sh.
 name: Release scenario package
 
 on:
   push:
     tags:
-      - "[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9]*"
+      # vYYYY.MM or vYYYY.MM.N; tools/validate_package.py enforces the exact format.
+      - "v[0-9][0-9][0-9][0-9].[0-9][0-9]"
+      - "v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9]*"
 
 permissions:
   contents: write
@@ -12,6 +14,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - name: Check out release tag
         uses: actions/checkout@v4
@@ -27,18 +31,18 @@ jobs:
       # The manifest names the canonical GitLab repository, so the repository check
       # is skipped here.
       - name: Validate release metadata and package contents
-        run: python tools/validate_package.py --tag "${{ github.ref_name }}"
+        run: python tools/validate_package.py --tag "$RELEASE_TAG"
 
       - name: Build release archive
-        run: tools/build_package.sh "${{ github.ref_name }}"
+        run: tools/build_package.sh "${RELEASE_TAG#v}"
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          package="sas-validation-scenarios-platform-${RELEASE_TAG}"
+          version="${RELEASE_TAG#v}"
+          package="sas-validation-scenarios-platform-${version}"
           gh release create "$RELEASE_TAG" \
             "${package}.tar.gz" "${package}.tar.gz.sha256" \
-            --title "Scenario package ${RELEASE_TAG}" \
+            --title "Scenario package ${version}" \
             --generate-notes

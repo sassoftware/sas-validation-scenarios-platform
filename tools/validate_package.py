@@ -7,10 +7,13 @@ and test files that exist on disk but are not registered in the manifest, which 
 how content arriving from an upstream sync gets noticed.
 
 Usage:
-  tools/validate_package.py [--root DIR] [--tag YYYY.MM.N] [--expected-repository GROUP/NAME]
+  tools/validate_package.py [--root DIR] [--tag vYYYY.MM[.N]] [--expected-repository GROUP/NAME]
                             [--strict]
 
---tag                  also require manifest version == tag and viya-cadence == YYYY.MM
+Versions are YYYY.MM for the first release of a cadence and YYYY.MM.N (N >= 1) for patches.
+Release tags are the version prefixed with "v", e.g. v2026.09 or v2026.09.1.
+
+--tag                  also require tag == "v" + manifest version and viya-cadence == YYYY.MM
 --expected-repository  also require manifest repository to match (skipped when omitted)
 --strict               treat warnings as errors
 """
@@ -20,6 +23,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+VERSION_PATTERN = r"\d{4}\.\d{2}(?:\.[1-9]\d*)?"
 
 
 def main() -> int:
@@ -47,18 +52,23 @@ def main() -> int:
         if field not in manifest:
             errors.append(f"release-manifest.yaml is missing '{field}'")
 
-    version = str(manifest.get("version", ""))
+    raw_version = manifest.get("version")
+    if raw_version is not None and not isinstance(raw_version, str):
+        # Unquoted YAML like 2026.10 parses as the float 2026.1.
+        errors.append(f"Manifest version must be a quoted string, e.g. version: \"2026.10\" "
+                      f"(unquoted, YAML reads it as the number {raw_version})")
+    version = str(raw_version or "")
     cadence = str(manifest.get("viya-cadence", ""))
-    if version and not re.fullmatch(r"\d{4}\.\d{2}\.\d+", version):
-        errors.append(f"Manifest version must be YYYY.MM.PATCH: {version}")
+    if version and not re.fullmatch(VERSION_PATTERN, version):
+        errors.append(f"Manifest version must be YYYY.MM or YYYY.MM.N with N >= 1: {version}")
     if version and cadence and ".".join(version.split(".")[:2]) != cadence:
         errors.append(f"Manifest viya-cadence '{cadence}' does not match version '{version}'")
 
     if args.tag:
-        if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", args.tag):
-            errors.append(f"Release tag must be YYYY.MM.PATCH: {args.tag}")
-        if version != args.tag:
-            errors.append(f"Manifest version '{version}' does not match tag '{args.tag}'")
+        if not re.fullmatch("v" + VERSION_PATTERN, args.tag):
+            errors.append(f"Release tag must be vYYYY.MM or vYYYY.MM.N with N >= 1: {args.tag}")
+        if f"v{version}" != args.tag:
+            errors.append(f"Release tag '{args.tag}' does not match manifest version '{version}' (expected 'v{version}')")
 
     if args.expected_repository and manifest.get("repository") != args.expected_repository:
         errors.append(

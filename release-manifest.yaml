@@ -1,7 +1,7 @@
 schema-version: "1"
 name: platform-scenarios
-version: 2026.08.0
-viya-cadence: "2026.08"
+version: "2026.09"
+viya-cadence: "2026.09"
 repository: aat/sas-validation-scenarios-platform
 
 scenarios:

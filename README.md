@@ -42,7 +42,10 @@ then `tools/validate_package.py` warns that they're unregistered.
 SAS Viya changes between cadences, so scenario content is maintained per cadence:
 
 - **Branch**: a mutable maintenance line for one cadence, e.g. `2026.08`
-- **Tag**: an immutable release cut from that branch, e.g. `2026.08.1`
+- **Version**: `YYYY.MM` for the first release of a cadence (e.g. `2026.08`), then `YYYY.MM.N` with N >= 1
+  for patches (e.g. `2026.08.1`). `YYYY.MM.0` is not valid; use `YYYY.MM`.
+- **Tag**: an immutable release cut from that branch, named `v<version>`, e.g. `v2026.08` or `v2026.08.1`.
+  The `v` keeps tags from clashing with the cadence branch names.
 - **Release asset**: `sas-validation-scenarios-platform-<version>.tar.gz` plus a SHA-256 checksum, published
   to the project's Generic Package Registry and linked from the GitLab release
 
@@ -50,11 +53,23 @@ Consumers install by version, never by branch. Use the package whose `viya-caden
 
 ### Cutting a release
 
-1. On the cadence branch, set `version` in `release-manifest.yaml` to the release version (e.g. `2026.08.1`)
-   and update `CHANGELOG.md`.
-2. Run `python3 tools/validate_package.py --tag 2026.08.1`.
-3. Commit, then push the tag `2026.08.1`. `.gitlab-ci.yml` validates, builds, uploads and creates the release.
-   `.github/workflows/release.yml` does the same for a GitHub mirror.
+Releases are published from your machine with the GitLab CLI, so no CI runner is needed. One-time setup:
+
+```bash
+brew install glab gnu-tar
+glab auth login --hostname gitlab.sas.com   # token with the api scope, Developer role or higher
+```
+
+1. On the cadence branch, set `version` in `release-manifest.yaml` to the release version, quoted
+   (e.g. `version: "2026.08.1"`, or `"2026.08"` for the cadence's first release), and add a `## [2026.08.1]`
+   section to `CHANGELOG.md`. That section becomes the release notes.
+2. Run `python3 tools/validate_package.py --tag v2026.08.1`.
+3. Commit and push the branch. Do not create the tag yourself.
+4. Run `tools/release_gitlab.sh 2026.08.1 --dry-run` to check everything, then `tools/release_gitlab.sh 2026.08.1`.
+   It validates and builds the package, creates tag `v2026.08.1` on the pushed HEAD commit, uploads the archive and checksum to the
+   Generic Package Registry and creates the GitLab release. Set `GITLAB_HOST` to use another GitLab instance.
+
+`.github/workflows/release.yml` publishes the same assets when a `v<version>` tag reaches a GitHub mirror.
 
 To build an archive locally (GNU tar required, `brew install gnu-tar` on macOS):
 
