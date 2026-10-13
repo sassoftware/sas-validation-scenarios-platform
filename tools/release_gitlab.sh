@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publish a GitLab release from a local machine with the GitLab CLI (no CI runner needed):
-#   tools/release_gitlab.sh <version> [--dry-run]
+#   tools/release_gitlab.sh <version> [--dry-run] [--skip-changelog]
 #
 # <version> is YYYY.MM for the first release of a cadence or YYYY.MM.N (N >= 1) for a patch,
 # e.g. 2026.09 or 2026.09.1. A leading "v" is accepted and ignored. The release tag is v<version>
@@ -12,19 +12,23 @@
 # are the "## [<version>]" section of CHANGELOG.md.
 #
 # --dry-run runs every check and the build, prints the glab command, and does not publish.
+# --skip-changelog allows a release without a CHANGELOG.md section. The section is still used if present;
+#   otherwise the release notes are just "Scenario package <version>".
 #
 # Prerequisites: glab (brew install glab), GNU tar (brew install gnu-tar), python3 with PyYAML,
 # and `glab auth login --hostname "$GITLAB_HOST"` with a token that has the api scope (Developer role or higher).
 # GITLAB_HOST defaults to gitlab.sas.com.
 set -euo pipefail
 
-usage() { echo "usage: $0 <version> [--dry-run]" >&2; exit 2; }
+usage() { echo "usage: $0 <version> [--dry-run] [--skip-changelog]" >&2; exit 2; }
 
 version=""
 dry_run=false
+skip_changelog=false
 for arg in "$@"; do
   case "$arg" in
     --dry-run) dry_run=true ;;
+    --skip-changelog) skip_changelog=true ;;
     -h|--help) usage ;;
     -*) echo "Unknown option: $arg" >&2; usage ;;
     *) [[ -z "$version" ]] || usage; version="$arg" ;;
@@ -104,8 +108,13 @@ awk -v heading="## [${version}]" '
   found { print }
 ' CHANGELOG.md | sed -e '/./,$!d' > "$notes_file"
 if [[ ! -s "$notes_file" ]] || ! grep -q '[^[:space:]]' "$notes_file"; then
-  echo "ERROR: CHANGELOG.md has no '## [${version}]' section with content" >&2
-  exit 1
+  if $skip_changelog; then
+    echo "WARNING: CHANGELOG.md has no '## [${version}]' section; using default release notes" >&2
+    echo "Scenario package ${version}" > "$notes_file"
+  else
+    echo "ERROR: CHANGELOG.md has no '## [${version}]' section with content (use --skip-changelog to release anyway)" >&2
+    exit 1
+  fi
 fi
 
 echo "==> Building archive"

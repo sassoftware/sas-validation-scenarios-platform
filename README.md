@@ -68,6 +68,8 @@ glab auth login --hostname gitlab.sas.com   # token with the api scope, Develope
 4. Run `tools/release_gitlab.sh 2026.08.1 --dry-run` to check everything, then `tools/release_gitlab.sh 2026.08.1`.
    It validates and builds the package, creates tag `v2026.08.1` on the pushed HEAD commit, uploads the archive and checksum to the
    Generic Package Registry and creates the GitLab release. Set `GITLAB_HOST` to use another GitLab instance.
+   Add `--skip-changelog` to release without a `CHANGELOG.md` section; the release notes then default to
+   `Scenario package <version>`.
 
 `.github/workflows/release.yml` publishes the same assets when a `v<version>` tag reaches a GitHub mirror.
 
