@@ -11,7 +11,7 @@ import logging
 from locust import runners
 from studio_actions import *
 
-class createcompute(PlaywrightUser):
+class createCompute(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -20,7 +20,7 @@ class createcompute(PlaywrightUser):
 
     @task
     @pw
-    async def createcompute_test(self, page: PageWithRetry):
+    async def create_compute(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -43,15 +43,15 @@ class createcompute(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new createcompute_test for user {self.user}")
+        self.logger.info(f"Starting new create_compute test for user {self.user}")
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
  
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
             
         async with event(self, "05: Adding 5 second sleep time to capture logs"):

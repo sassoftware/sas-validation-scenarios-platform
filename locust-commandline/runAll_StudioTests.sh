@@ -18,9 +18,11 @@ then
    exit 127
 fi
 
-locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/st_runsleep01.py --only-summary --csv results/st_runsleep01 --headless
-locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/st_runsleep02.py --only-summary --csv results/st_runsleep02 --headless
-locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/st_queryflow.py --only-summary --csv results/st_queryflow --headless
-locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/st_analystoptimizeflow.py --only-summary --csv results/st_analystoptimizeflow --headless
-locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/st_40nodesflow.py --only-summary --csv results/st_40nodesflow --headless
-
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/runSASProgram_HelloViya.py --only-summary --csv results/st_runsleep01 --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/runDataFlow_queryflow.py --only-summary --csv results/st_runsleep02 --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/navigateContentTree.py --only-summary --csv results/st_queryflow --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/runDataFlow_analystoptimizeflow.py --only-summary --csv results/st_analystoptimizeflow --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/runDataFlow_40nodesflow.py --only-summary --csv results/st_40nodesflow --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/switchComputeContexts.py --only-summary --csv results/switchCC --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/executeCopilotChat_1.py --only-summary --csv results/exCoPilot1 --headless
+locust -H $viyaurl -u 1 --processes 1 --iteration=1 -f scenarios/executeCopilotChat_2.py --only-summary --csv results/exCoPilot2 --headless

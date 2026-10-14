@@ -17,14 +17,14 @@ from playwright.async_api import Page, expect, TimeoutError as PlaywrightTimeout
 from exception import *
 
 async def sas_studio_nav(page: Page, logger, user):
-    logger.info("Navigating to SAS Studio")
+    logger.info("Navigating to SAS Data and AI Studio")
     try:
-        await page.goto("/SASStudio/", timeout=60000)
-        logger.info("Successfully Navigated to SAS Studio")
+        await page.goto("/SASDataAIStudio/", timeout=60000)
+        logger.info("Successfully Navigated to SAS Data and AI Studio")
     except Exception:        
-        logger.error(f"Failed to Navigate to SAS Studio")
+        logger.error(f"Failed to Navigate to SAS Data and AI Studio")
         try:
-            await exception_handling("Failed to Navigate to SAS Studio", user)
+            await exception_handling("Failed to Navigate to SAS Data and AI Studio", user)
         except Exception:
             logger.exception("exception_handling itself failed")
         raise   # indented inside the except
@@ -133,6 +133,7 @@ async def run_prg(page: Page, logger, prg_name, user):
         await page.get_by_role("rowgroup").filter(has_text="My FolderMy FavoritesFolder").click()
         await page.get_by_test_id("explorer-dialog-folder-tree").get_by_text("SAS Content", exact=True).first.dblclick()
         await page.get_by_test_id("member-list-grid-wrapper").get_by_text("Public").dblclick()
+        await page.get_by_test_id("member-list-grid-wrapper").get_by_text("sas-validation-scenarios").dblclick()
         await page.get_by_test_id("member-list-grid-wrapper").get_by_text(prg_name).click()
         await page.get_by_test_id("file-folder-dialog-firstButton").click()
         logger.info(f"Finished opening {prg_name} program")
@@ -160,6 +161,7 @@ async def run_flow(page: Page, logger, flow_name, user):
         await page.get_by_role("rowgroup").filter(has_text="My FolderMy FavoritesFolder").click()
         await page.get_by_test_id("explorer-dialog-folder-tree").get_by_text("SAS Content", exact=True).first.dblclick()
         await page.get_by_test_id("member-list-grid-wrapper").get_by_text("Public").dblclick()
+        await page.get_by_test_id("member-list-grid-wrapper").get_by_text("sas-validation-scenarios").dblclick()
         await page.get_by_test_id("member-list-grid-wrapper").get_by_text(flow_name).click()
         await page.get_by_test_id("file-folder-dialog-firstButton").click()
         logger.info(f"Finished opening {flow_name} program")
