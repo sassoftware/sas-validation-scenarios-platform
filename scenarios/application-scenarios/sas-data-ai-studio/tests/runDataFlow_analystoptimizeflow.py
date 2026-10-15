@@ -12,7 +12,7 @@ from locust import runners, user
 from studio_actions import *
 
 
-class st_analystoptimizeflow(PlaywrightUser):
+class runDataFlow_analystoptimizeflow(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -21,7 +21,7 @@ class st_analystoptimizeflow(PlaywrightUser):
 
     @task
     @pw
-    async def st_analystoptimizeflow_test(self, page: PageWithRetry):
+    async def rundataflow_analystoptimizeflow(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -44,15 +44,15 @@ class st_analystoptimizeflow(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new st_analystoptimizeflow_test for user {self.user}")  
+        self.logger.info(f"Starting new rundataflow_analystoptimizeflow for user {self.user}")  
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
  
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
 
         async with event(self, "04: Running flow_from_analyst_optimize.flw Data Flow"):

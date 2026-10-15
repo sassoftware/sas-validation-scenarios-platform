@@ -7,10 +7,10 @@ workload-definitions:
         config-map-name: sas-visual-analytics-map
         k8s-operator: locust-k8s-operator.yaml
         workloads:
-          - name: va-simplecreate01
+          - name: create-va-report
             scenario-config: application-scenarios/sas-visual-analytics/scenario-config.yaml
             path: application-scenarios/sas-visual-analytics/tests
-            task: va_simplecreate01.py
+            task: createVAReport.py
             csv: stats.csv
             users: 1
             spawn-rate: 3

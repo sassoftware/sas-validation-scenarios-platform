@@ -13,8 +13,7 @@ import logging
 from locust import runners, user
 from studio_actions import *
 
-
-class st_copilot02(PlaywrightUser):
+class executeCopilotChat_1(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -23,7 +22,7 @@ class st_copilot02(PlaywrightUser):
 
     @task
     @pw
-    async def st_copilot02_test(self, page: PageWithRetry):
+    async def execute_copilot_chat_1(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -46,18 +45,18 @@ class st_copilot02(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new st_copilot02_test for user {self.user}")
+        self.logger.info(f"Starting new execute_copilot_chat_1 for user {self.user}")
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
  
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
-            await create_compute_context(page, self.logger, self.user)       
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
+            await create_compute_context(page, self.logger, self.user)
     
-        async with event(self,"03: Copilot Prompts"):
+        async with event(self,"04: Copilot Prompts"):
             self.logger.info("Navigating to SAS Viya Copilot")            
             await page.get_by_role("button", name="Show SAS Viya Copilot side").click()
             await page.get_by_text("SAS Viya Copilot", exact=True).click()
@@ -105,28 +104,14 @@ class st_copilot02(PlaywrightUser):
                 return response_text
 
             # --- Second message: complex code-generation request (longer timeout) ---
-            
-            code_gen_message = """Create a SAS program that:
-
-            - Builds a 1,000,000-row customer simulation using a DO loop with RAND() draws for:
-            - Age
-            - Lognormal income
-            - Region
-            - Poisson-distributed purchase counts
-            - A churn outcome generated from a logistic function, so PROC LOGISTIC has real signal to recover
-            - Injects realistic missingness into the simulated data
-            - Cleans the data using mean/median imputation, with imputation-flag variables added to track which values were imputed
-            - Runs PROC MEANS, PROC FREQ, PROC REG, and PROC LOGISTIC on the cleaned data
-            - Includes comments throughout explaining the reasoning behind each choice"""
-            
+            code_gen_message = ("Write a complete SAS program that simulates 1,000,000 customer records with variables for age, income, region, purchase history, and churn status. Clean the data, handle missing values, and then run PROC MEANS, PROC FREQ, PROC REG, and PROC LOGISTIC analyses. Add detailed comments on every step explaining what it does and why. Use correct SAS syntax and SAS supported functions")
             self.logger.info(f"Sending code generation message to Copilot: {code_gen_message}")
 
             reply_2 = await send_message_and_get_reply(code_gen_message, busy_timeout=180_000)
             self.logger.info(f"Reply 2: {reply_2}")
             await asyncio.sleep(10)  # wait for the code block to render
 
-
-        async with event(self,"04: Applying generated code to the editor"):
+        async with event(self,"05: Applying generated code to the editor"):
             self.logger.info("Applying generated code to the editor")
             # --- Apply the generated code to the editor ---
             # The code block's own toolbar (separate from the message-level
@@ -152,7 +137,7 @@ class st_copilot02(PlaywrightUser):
                 print("=== END DEBUG ===")
                 raise
 
-        async with event(self,"05: Running CoPilot generated code"):
+        async with event(self,"06: Running CoPilot generated code"):
             self.logger.info("Running CoPilot generated code")
             await page.get_by_test_id("tab-group-bar-_root_").get_by_text("SAS Program.sas").click()
             time.sleep(7)
@@ -168,15 +153,16 @@ class st_copilot02(PlaywrightUser):
             await page.get_by_role("textbox", name="Name:").click()
 
             timestamp = datetime.now().strftime("%m%d-%H%M%S")
-            file_name = f"copilot2_{timestamp}"
+            file_name = f"copilot1_{timestamp}"
             self.logger.info(f"Program Name: {file_name}")
             await page.get_by_role("textbox", name="Name:").fill(file_name)
             await page.get_by_test_id("file-folder-dialog-firstButton").click()
             time.sleep(5)
 
-        async with event(self, "06: Signing Out"):
+        async with event(self, "07: Signing Out"):
             await sign_out(page, self.logger, self.user)
  
+           
 
 
 

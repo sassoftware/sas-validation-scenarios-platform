@@ -8,11 +8,10 @@ from locust_plugins.users.playwright import PlaywrightUser, pw, event, PageWithR
 import traceback
 import asyncio
 import logging
-from locust import runners, user
-from studio_actions import *
+from locust import runners
+from studio_actions import create_compute_context, file_upload_dialog, server_navigation, sign_out
 
-    
-class st_switchcontext(PlaywrightUser):
+class navigateContentTree(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -21,7 +20,7 @@ class st_switchcontext(PlaywrightUser):
 
     @task
     @pw
-    async def st_switchcontext_test(self, page: PageWithRetry):
+    async def navigate_content_tree(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -44,30 +43,31 @@ class st_switchcontext(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new st_switchcontext_test for user {self.user}")
+        self.logger.info(f"Starting new navigate_content_tree for user {self.user}")   
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
-
-        async with event(self, "02: Navigating to SAS Studio"):
+ 
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
-             
-        async with event(self, "04: Changing compute context"):
-            context = "SAS Model Manager Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context)
-            context1 = "SAS Studio Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context1)
-            context2 = "SAS Studio Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context2)
-            context3 = "SAS Visual Forecasting Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context3)    
-            context4 = "SAS Visual Forecasting Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context4)  
-            context5 = "SAS Model Manager Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context5)
+
+        async with event(self, "04: File Upload Dialog"):
+            await file_upload_dialog(page, self.logger)
+
+        async with event(self, "05: Server Navigation"):
+            await server_navigation(page, self.logger)
 
         async with event(self, "06: Signing Out"):
             await sign_out(page, self.logger, self.user)
+ 
+
+           
+ 
+
+
+
+
+ 

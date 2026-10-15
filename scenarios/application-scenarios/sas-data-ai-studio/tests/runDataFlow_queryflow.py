@@ -8,10 +8,10 @@ from locust_plugins.users.playwright import PlaywrightUser, pw, event, PageWithR
 import traceback
 import asyncio
 import logging
-from locust import runners
-from studio_actions import create_compute_context, file_upload_dialog, server_navigation, sign_out
+from locust import runners, user
+from studio_actions import *
 
-class st_file_server_nav(PlaywrightUser):
+class runDataFlow_queryflow(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -20,7 +20,7 @@ class st_file_server_nav(PlaywrightUser):
 
     @task
     @pw
-    async def st_file_server_nav_test(self, page: PageWithRetry):
+    async def rundataflow_queryflow(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -43,26 +43,23 @@ class st_file_server_nav(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new  for user {self.user}")   
+        self.logger.info(f"Starting new rundataflow_queryflow for user {self.user}")
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
  
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
 
-        async with event(self, "04: File Upload Dialog"):
-            await file_upload_dialog(page, self.logger)
-
-        async with event(self, "05: Server Navigation"):
-            await server_navigation(page, self.logger)
+        async with event(self, "04: Running queryFlow.flw Data Flow"):
+            flow_name = "queryFlow.flw"
+            await run_flow(page, self.logger, flow_name, self.user)
 
         async with event(self, "06: Signing Out"):
             await sign_out(page, self.logger, self.user)
- 
 
            
  

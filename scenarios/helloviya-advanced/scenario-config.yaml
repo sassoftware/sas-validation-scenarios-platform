@@ -3,14 +3,12 @@ scenario-config:
   display-name: Hello Viya Advanced
   runtime: locust
   entrypoints:
-    - tests/st_runsleep01.py
-    - tests/st_runsleep02.py
-    - tests/va_simplecreate01.py
+    - tests/runSASProgram_helloviya.py
+    - tests/createVAReport.py
   workload-definitions:
     - workload-definitions/helloviya-advanced-wrkld-def.yaml
   required-resources:
-    - resources/sas_program/sleep_20.sas
-    - resources/sas_program/sleep_40.sas
+    - resources/sas_program/helloviya.sas
     - resources/data/class.csv
 
   name: hello-viya-advanced

@@ -12,7 +12,7 @@ from locust import runners, user
 from studio_actions import *
 
     
-class studio_switchcontext_users(PlaywrightUser):
+class switchComputeContexts(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -21,7 +21,7 @@ class studio_switchcontext_users(PlaywrightUser):
 
     @task
     @pw
-    async def studio_switchcontext_users_test(self, page: PageWithRetry):
+    async def switch_compute_contexts(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -44,40 +44,32 @@ class studio_switchcontext_users(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new studio_switchcontext_users_test for user {self.user}")
+        self.logger.info(f"Starting new switch_compute_contexts for user {self.user}")
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
 
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
              
         async with event(self, "04: Changing compute context"):
             context = "SAS Model Manager Compute Context"
             await change_compute_context(page=page, logger=self.logger, context=context)
-
-        async with event(self, "05: Running 40nodes.flw Data Flow"):
-            flow_name = "40nodes.flw"
-            await run_flow(page, self.logger, flow_name, self.user)       
-
-        async with event(self, "06: Changing compute AGAIN!!!!!"):      
             context1 = "SAS Studio Compute Context"
             await change_compute_context(page=page, logger=self.logger, context=context1)
-
-        async with event(self, "07: Running flow_from_analyst_optimize.flw Data Flow"):
-            flow_name = "flow_from_analyst_optimize.flw"
-            await run_flow(page, self.logger, flow_name, self.user)
-        
-        async with event(self, "08: Changing compute context AGAIN!!!!!"):      
+            context2 = "SAS Studio Compute Context"
+            await change_compute_context(page=page, logger=self.logger, context=context2)
             context3 = "SAS Visual Forecasting Compute Context"
-            await change_compute_context(page=page, logger=self.logger, context=context3)  
+            await change_compute_context(page=page, logger=self.logger, context=context3)    
+            context4 = "SAS Visual Forecasting Compute Context"
+            await change_compute_context(page=page, logger=self.logger, context=context4)  
+            context5 = "SAS Model Manager Compute Context"
+            await change_compute_context(page=page, logger=self.logger, context=context5)
+            context6 = "SAS Studio Compute Context"
+            await change_compute_context(page=page, logger=self.logger, context=context6)
 
-        async with event(self, "09: Running queryFlow.flw Data Flow"):
-            flow_name = "queryFlow.flw"
-            await run_flow(page, self.logger, flow_name, self.user)
-
-        async with event(self, "10: Signing Out"):
+        async with event(self, "05: Signing Out"):
             await sign_out(page, self.logger, self.user)

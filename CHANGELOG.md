@@ -12,6 +12,17 @@ starting at 1 (`2026.09.1`, `2026.09.2`). Release tags are the version prefixed 
 Development toward SAS Viya cadence **2026.08**. Content synced from `aat/sas-validation-scenarios`
 branch `2026-08-Dev`.
 
+### Changed
+
+- Synced `2026-08-Dev` up to split commit `c86cf10`:
+  - Renamed the `sas-studio` scenario to `sas-data-ai-studio` (package id, path
+    `scenarios/application-scenarios/sas-data-ai-studio`, display name "SAS Data and AI Studio").
+  - Renamed tests to descriptive names, e.g. `runSASProgram_helloviya`, `runDataFlow_queryflow`,
+    `runDataFlow_40nodesflow`, `runDataFlow_analystoptimizeflow`, `switchComputeContexts`, `navigateContentTree`,
+    `executeCopilotChat_1`/`_2` and `createVAReport`. Updated `entrypoints` to match.
+  - Renamed `resources/sas_program/sleep_40.sas` to `helloviya.sas`. `sas-data-ai-studio` and `helloviya-advanced`
+    now require only `helloviya.sas` from `sas_program/`.
+
 ### Added
 
 - Initial scenario package. It is split from `validation-scenarios/` in the `sas-validation-scenarios`
@@ -20,11 +31,10 @@ branch `2026-08-Dev`.
 - Package structure: root `release-manifest.yaml`, `scenarios/`, `workload-definitions/`, `resources/`.
 - Package manifest fields (`id`, `display-name`, `runtime`, `entrypoints`, `workload-definitions`,
   `required-resources`) added to each scenario's existing `scenario-config.yaml`.
-- Seven registered scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-studio`, `sas-visual-analytics`,
-  `sas-viya-cli`, `loadtest-studio-only`, `sas-insurance-cap-mgt`.
-- `technology-scenarios/compute` and `loadtest-scenarios/visual-analytics-only` are shipped but not registered
-  in the manifest yet because they have no tests.
-- SAS Studio tests from 2026-08-Dev: `st_copilot01`, `st_copilot02`, `st_file_server_nav`, `st_switchContexts`.
+- Four registered scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-data-ai-studio`,
+  `sas-visual-analytics`.
+- SAS Data and AI Studio tests from 2026-08-Dev: `executeCopilotChat_1`, `executeCopilotChat_2`,
+  `navigateContentTree`, `switchComputeContexts`.
   They depend on the framework's `studio_actions.py`.
 - `tools/validate_package.py` (shared validator), `tools/build_package.sh` (reproducible archive),
   `tools/release_gitlab.sh` (local `glab` release with Generic Package Registry assets, no CI runner needed) and a
@@ -34,9 +44,13 @@ branch `2026-08-Dev`.
 
 - Framework-only files from upstream `validation-scenarios/` (workload generation scripts, global config and user
   templates, `locust-commandline/`, setup docs), listed in `tools/sync-exclude.txt`.
+- Scenarios removed upstream and unregistered from the manifest: `sas-viya-cli`, `sas-insurance-cap-mgt`,
+  `loadtest-studio-only`, plus the unregistered `technology-scenarios/compute` and
+  `loadtest-scenarios/visual-analytics-only`. Their workload definitions (`sas-viya-cli`, `load-test`,
+  `solutions/sas-insu-cap-mgt`) and the `sas-studio` test `st_runsleep01` were removed too.
 
 ### Known issues
 
-- `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails resolving their `cli-profile` dependency.
-- The ICM workload definition in `workload-definitions/solutions/` is not discovered by name by the framework.
+- Workload definitions reference `switchComputeContext.py` and `createCompute.py`, but the test files are
+  `switchComputeContexts.py` and `createcompute.py` (upstream issue).
 - `1_all-basic` and `3_all-basic` workload definitions share the name `all-basic-scenarios`.

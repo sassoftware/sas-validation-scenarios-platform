@@ -7,7 +7,7 @@ workload-definitions:
         config-map-name: all-basic-scenarios-map
         k8s-operator: locust-k8s-operator.yaml
         workloads:
-          - name: logonoff
+          - name: logon-off
             scenario-config: helloviya-simple/scenario-config.yaml
             path: helloviya-simple/tests
             task: logonoff.py
@@ -16,66 +16,78 @@ workload-definitions:
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: createcompute
+          - name: create-compute
             scenario-config: helloviya-simple/scenario-config.yaml
             path: helloviya-simple/tests
-            task: createcompute.py
+            task: createCompute.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: st-runsleep01
-            scenario-config: helloviya-advanced/scenario-config.yaml
-            path: helloviya-advanced/tests
-            task: st_runsleep01.py
+          - name: run-sasprogram-helloviya
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: runSASProgram_helloviya.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: st-runsleep02
-            scenario-config: helloviya-advanced/scenario-config.yaml
-            path: helloviya-advanced/tests
-            task: st_runsleep02.py
+          - name: run-dataflow-queryflow
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: runDataFlow_queryflow.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: va-simplecreate01
-            scenario-config: helloviya-advanced/scenario-config.yaml
-            path: helloviya-advanced/tests
-            task: va_simplecreate01.py
+          - name: run-dataflow-analystoptimizeflow
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: runDataFlow_analystoptimizeflow.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: st-analystoptimizeflow
-            scenario-config: application-scenarios/sas-studio/scenario-config.yaml
-            path: application-scenarios/sas-studio/tests
-            task: st_analystoptimizeflow.py
+          - name: run-dataflow-40nodesflow
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: runDataFlow_40nodesflow.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: st-queryflow
-            scenario-config: application-scenarios/sas-studio/scenario-config.yaml
-            path: application-scenarios/sas-studio/tests
-            task: st_queryflow.py
+          - name: switch-compute-context
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: switchComputeContext.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
-          - name: st-40nodesflow
-            scenario-config: application-scenarios/sas-studio/scenario-config.yaml
-            path: application-scenarios/sas-studio/tests
-            task: st_40nodesflow.py
+          - name: navigate-content-tree
+            scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
+            path: application-scenarios/sas-data-ai-studio/tests
+            task: navigateContentTree.py
             csv: stats.csv
             users: 3
             spawn-rate: 3
             iterations: 1
             worker-replicas: 3
+          - name: create-va-report
+            scenario-config: application-scenarios/sas-visual-analytics/scenario-config.yaml
+            path: application-scenarios/sas-visual-analytics/tests
+            task: createVAReport.py
+            csv: stats.csv
+            users: 3
+            spawn-rate: 3
+            iterations: 1
+            worker-replicas: 3
+
+
+

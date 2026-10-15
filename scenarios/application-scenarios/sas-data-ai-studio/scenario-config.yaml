@@ -1,6 +1,26 @@
 scenario-config:
-  name: compute
-  description: Runs complex compute intensive workloads.
+  id: sas-data-ai-studio
+  display-name: SAS Data and AI Studio
+  runtime: locust
+  entrypoints:
+    - tests/runSASProgram_helloviya.py
+    - tests/runDataFlow_queryflow.py
+    - tests/runDataFlow_analystoptimizeflow.py
+    - tests/runDataFlow_40nodesflow.py
+    - tests/switchComputeContexts.py
+    - tests/navigateContentTree.py
+    - tests/executeCopilotChat_1.py
+    - tests/executeCopilotChat_2.py
+  workload-definitions:
+    - workload-definitions/sas-studio-wrkld-def.yaml
+  required-resources:
+    - resources/sas_program/helloviya.sas
+    - resources/dataflows/queryFlow.flw
+    - resources/dataflows/40nodes.flw
+    - resources/dataflows/flow_from_analyst_optimize.flw
+
+  name: sas-studio
+  description: SAS Studio scenarios
   dependencies:
     # List of resources the needed as part of the config map generation.
     # The type can be one of the following:
@@ -21,4 +41,7 @@ scenario-config:
       file: exception.py
     - type: common
       path: framework/execution/common
-      file: scenario_utils.py  
+      file: scenario_utils.py
+    - type: common
+      path: framework/execution/common
+      file: studio_actions.py

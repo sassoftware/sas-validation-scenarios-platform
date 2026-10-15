@@ -10,7 +10,7 @@ import asyncio
 import logging
 from locust import runners
 
-class logonoff(PlaywrightUser):
+class logonOff(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -19,7 +19,7 @@ class logonoff(PlaywrightUser):
 
     @task
     @pw
-    async def logonoff_test (self, page: PageWithRetry):
+    async def logon_off (self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -42,7 +42,7 @@ class logonoff(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new logonoff_test for user {self.user}")
+        self.logger.info(f"Starting new logon_off test for user {self.user}")
 
         async with event(self, "01: Navigating to /SASLogon URL"):
           try:
@@ -51,7 +51,7 @@ class logonoff(PlaywrightUser):
             await expect(page.get_by_label("SAS logo")).to_be_visible()
             await expect(page.get_by_label("User ID:")).to_be_visible()
           except:
-            await exception_handling("Unable to access /SASLogon url", user)
+            await exception_handling("Unable to access /SASLogon url", self.user)
             raise
          
         async with event(self, "01: Authentication to /SASLogon"):

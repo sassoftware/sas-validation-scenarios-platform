@@ -11,7 +11,7 @@ import logging
 from locust import runners
 
 
-class va_simplecreate01(PlaywrightUser):
+class createVAReport(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -20,7 +20,7 @@ class va_simplecreate01(PlaywrightUser):
 
     @task
     @pw
-    async def va_simplecreate01_test(self, page: PageWithRetry):
+    async def create_va_report(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -43,13 +43,13 @@ class va_simplecreate01(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        async with event(self, "01: Starting New va_simplecreate01_test tests"):
+        async with event(self, "01: Starting New create_va_report tests"):
             try:
                 self.logger.info(f"Authenticating to SASLogon")
                 await ldap_auth(page, self.user, self.password)
                 self.logger.info(f"Authentication Successful")
             except:
-                await exception_handling("Failed to Authenticate", user)
+                await exception_handling("Failed to Authenticate", self.user)
                 raise
 
         async with event(self, "02: Navigating to SAS Visual Analytics"):

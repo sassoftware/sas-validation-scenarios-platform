@@ -12,7 +12,7 @@ from locust import runners, user
 from studio_actions import *
 
 
-class st_runsleep02(PlaywrightUser):
+class runSASProgram_helloviya(PlaywrightUser):
 
     logger = logging.getLogger(__name__)
     multiplier = 1
@@ -21,7 +21,7 @@ class st_runsleep02(PlaywrightUser):
 
     @task
     @pw
-    async def st_runsleep02_test(self, page: PageWithRetry):
+    async def runsasprogram_helloviya(self, page: PageWithRetry):
 
         # Lazily assign a user/password once per browser session, the first
         # time this session's task executes. We do this here (rather than in
@@ -44,22 +44,22 @@ class st_runsleep02(PlaywrightUser):
 
         page.set_default_timeout(timeout=self.TIMEOUT_LONG)
 
-        self.logger.info(f"Starting new st_runsleep02_test for user {self.user}")
+        self.logger.info(f"Starting new runsasprogram_helloviya for user {self.user}")
 
         async with event(self, "01: Authentication to /SASLogon"):
             await ldap_auth(page, self.user, self.password)
  
-        async with event(self, "02: Navigating to SAS Studio"):
+        async with event(self, "02: Navigating to SAS Data and AI Studio"):
             await sas_studio_nav(page, self.logger, self.user)
 
-        async with event(self, "03: Creating SAS Studio compute Context"):
+        async with event(self, "03: Creating SAS Data and AI Studio compute Context"):
             await create_compute_context(page, self.logger, self.user)
 
-        async with event(self, "04: Running sleep_40.sas program"):
-            prg_name = "sleep_40.sas"
+        async with event(self, "04: Running helloviya.sas program"):
+            prg_name = "helloviya.sas"
             await run_prg(page, self.logger, prg_name, self.user)
                
-        async with event(self, "06: Signing Out"):
+        async with event(self, "05: Signing Out"):
             await sign_out(page, self.logger, self.user)
 
            
