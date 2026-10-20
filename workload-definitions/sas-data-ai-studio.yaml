@@ -46,7 +46,7 @@ workload-definitions:
           - name: switch-compute-context
             scenario-config: application-scenarios/sas-data-ai-studio/scenario-config.yaml
             path: application-scenarios/sas-data-ai-studio/tests
-            task: switchComputeContext.py
+            task: switchComputeContexts.py
             csv: stats.csv
             users: 1
             spawn-rate: 3
