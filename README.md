@@ -1,13 +1,21 @@
 # sas-validation-scenarios-platform
 
-Validation scenario packages for SAS Viya 4. The
-[sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes them.
+This is the platform package for the SAS Validation scenario. 
+The [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes this package as a plugin. 
 
 This repository holds **scenario content only**: tests, workload definitions, and the resources those tests
-use. The execution framework, generators, and CLI stay in the framework repository. The two release
-independently. This repository publishes versioned scenario packages, and the framework installs and runs them.
+use. The execution framework, generators, and CLI stay in the [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) framework repository. 
+The SAS Validation framework and the plugins releases independently. 
+This repository publishes versioned scenario packages, and the framework installs and runs them.
+
+
+`plugin name: platform`
+
 
 ## Package layout
+
+### plugin name: platform
+
 
 ```
 release-manifest.yaml        # package identity + list of included scenarios
