@@ -106,7 +106,11 @@ Before you run this scenario, please makes sure to go to the resources section a
 
 The scenarios expect contents such as data, sas studio flows, va reports, sas programs and other items in order to run successfully. 
 These resources are all available in the sas-validation-scenarios/validation-scenarios/resources folder.
+
+### Very Important: 
+The tests expects the content that it needs to be in the SAS Content --> Public --> sas-validation-scenarios location. 
 They need to be uploaded to the viya system before the tests can be run successfully. 
+Please create this directory on your viya SAS Content folder. 
 
 Currently the process to load SAS Content is a manual process by the user loading them into their system themselves.
 This step however is going to be automated soon. 
@@ -114,7 +118,7 @@ This step however is going to be automated soon.
 | Content Type       | Details                              | Location  |  
 |------------------|---------------------------------------------|----------|
 | data| datasets that needs to be loaded to cas  |  CAS Public Library | 
-| dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public |  
-| sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public  |
+| dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public --> sas-validation-scenarios |  
+| sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios |
 
 
