@@ -1,10 +1,13 @@
 # sas-validation-scenarios-platform
 
-This is the platform package for the SAS Validation scenario. 
-The [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes this package as a plugin. 
+This is the platform package for the SAS Validation scenarios. 
+The [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes this package as a **plugin**. 
 
-This repository holds **scenario content only**:- tests, workload definitions, and the resources those tests
-use. 
+This repository holds **scenario content only** which are: 
+>     tests
+>     workload definitions
+>     and the resources those tests use
+ 
 
 The execution framework, generators, and sas-validation cli stay in the [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) framework repository. 
 
@@ -20,8 +23,8 @@ This sas-validation-scenarios-platform repository publishes versioned scenario p
 ```
 release-manifest.yaml        # package identity + list of included scenarios
 scenarios/                   # one directory per scenario
-workload-definitions/        # Locust/Kubernetes workload specs
-resources/                   # shared data, dataflows, SAS programs and solution content
+workload-definitions/        # locust/kubernetes workload specs
+resources/                   # shared data, dataflows, SAS programs etc
 tools/                       # validation, packaging and upstream-sync scripts (not packaged)
 ```
 
@@ -31,14 +34,14 @@ tools/                       # validation, packaging and upstream-sync scripts (
 |---|---|---|
 | `helloviya-simple` | `scenarios/helloviya-simple` | 2 |
 | `helloviya-advanced` | `scenarios/helloviya-advanced` | 2 |
-| `sas-data-ai-studio` | `scenarios/application-scenarios/sas-data-ai-studio` | 8 |
+| `sas-data-ai-studio` | `scenarios/application-scenarios/sas-data-ai-studio` | 6 |
 | `sas-visual-analytics` | `scenarios/application-scenarios/sas-visual-analytics` | 1 |
 
 # Workload Definitions
 
 This folder contains the workload-definitions for scenario execution. 
 Each scenario has an associated workload-definition for that scenarios. 
-Mixed and complex workload definitions can be built from these basic definitions. 
+mixed, complex and custom workload definitions can be built from these basic definitions. 
 
 ###  Single Scenario workloads (sequential)
 
@@ -46,12 +49,9 @@ Mixed and complex workload definitions can be built from these basic definitions
 |------------------|---------------------------------------------|
 | **helloviya-simple** | helloviya-simple-wrkld-def.yaml
 | **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml
-| **sas-studio** | sas-studio-wrkld-def.yaml
-| **visual-analytics** | visual-analytics-wrkld-def.yaml
-| **sas-viya-cli** | sas-viya-cli-wrkld-def.yaml
-| **compute** | compute-wrkld-def.yaml | 
-| **vdmml-visual** | vdmml-visual-wrkld-def.yaml | 
-| **visual-statistics** | visual-statistics-wrkld-def.yaml | 
+| **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml
+| **sas-visual-analytics** | sas-visual-analytics-wrkld-def.yaml
+
 
 # Scenarios
 The `scenarios` folder contains the individual use cases used for validation.
@@ -70,7 +70,7 @@ For example, running a **Visual Analytics** test case without the associated rep
 | testcase        | Description                              | data  | SAS Content |  Approx runtime  
 |------------------|---------------------------------------------|----------|------- | -------|
 | **logonoff.py** | Logs on/off from SASLogon | None |  None  |   6 sec   | 
-| **createcompute.py** | Creates a compute session in SAS Studio | None | None |  28 sec | 
+| **createCompute.py** | Creates a compute session in SAS Studio | None | None |  28 sec | 
 
 ### helloviya-advanced 
 
