@@ -45,9 +45,8 @@ mixed, complex and custom workload definitions can be built from these basic def
 
 ###  Scenario workloads
 
-| Scenario         | workload-definitions                               | # of concurrent |
-| | | users |
-|------------------|---------------------------------------------|----| 
+| Scenario         | workload-definitions           | # of concurrent users |
+|-------|---------------------------------------------|----| 
 | **helloviya-simple** | helloviya-simple-wrkld-def.yaml | 1 | 
 | **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml | 1 |
 | **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml | 1|
@@ -86,6 +85,8 @@ This step however is going to be automated soon.
 |------------------|---------------------------------------------|----------|
 | data| datasets that needs to be loaded to cas  |  CAS Public Library | 
 | dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public --> sas-validation-scenarios |  
+| sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios 
+
 
 ## Scenario Details
 
@@ -122,12 +123,11 @@ Before you run this scenario, please makes sure to go to the resources section a
 
 ### Visual Analytics 
 
-| testcase        | Details                              | data  | SAS Content  |   Approx runtime | 
+| testcase        | Details  | data  | SAS Content  |   Approx runtime | 
 |------------------|---------------------------------------------|----------|-------|----- | 
 | **createVaReport.py** | Creates a simple VA report using class data set |  class.csv | None |  24 sec  | 
   
 
 
-| sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios |
 
 
