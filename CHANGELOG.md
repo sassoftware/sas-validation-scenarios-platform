@@ -25,6 +25,10 @@ branch `2026-08-Dev`.
 
 ### Added
 
+- `tools/release_gitlab.sh --replace [--yes]` republishes a version that was already released. After confirmation
+  it deletes the existing release, the tag (if it does not point at HEAD) and the version's Generic Package
+  Registry files, then publishes again from HEAD. Without `--replace` the script now fails early when the release
+  already exists.
 - Initial scenario package. It is split from `validation-scenarios/` in the `sas-validation-scenarios`
   repository with `git subtree split`, so the upstream history is kept and new upstream commits can be merged in
   (`tools/sync-from-framework.sh`).
