@@ -71,12 +71,12 @@ For example, running a **Visual Analytics** test case without the associated rep
 ## Resource-Setup
 
 The scenarios expect contents such as data, sas studio flows, va reports, sas programs and other items in order to run successfully. 
-These resources are all available in the sas-validation-scenarios/validation-scenarios/resources folder.
+These resources are all available in the [resources](./resources) folder. 
 
 ### Very Important: 
 The tests expects the content that it needs to be in the SAS Content --> Public --> sas-validation-scenarios location. 
 They need to be uploaded to the viya system before the tests can be run successfully. 
-Please create this directory on your viya SAS Content folder. 
+**Please create this directory on your viya SAS Content folder. **
 
 Currently the process to load SAS Content is a manual process by the user loading them into their system themselves.
 This step however is going to be automated soon. 
