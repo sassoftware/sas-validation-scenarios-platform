@@ -125,8 +125,8 @@ Before you run this scenario, please makes sure to go to the resources section a
 | **runDataFlow_analystoptimizeflow.py** | Runs Data Flow flow_from_analyst_optimize.flw Runs for about 2-3 min  |  None (uses sashelp data) | flow_from_analyst_optimize.flw | 2.34 min | 
 |**runDataFlow_queryflow.py**  | Runs Data Flow queryFlow.flw Runs for about 3-4 min  | None (uses sashelp data). | queryFlow.flw  | 3.33 min   |
 |**runDataFlow_40nodesflow.py** | Runs Data Flow 40nodes.flw Runs for about 3-4 min. | None (uses sashelp data) | 40nodes.flw.  | 3.48 min  |
- |**switchComputeContexts.py** | switches and validates  various compute contexts   |  None | None  |  |
- |**navigateContentTree.py** | Navigates SAS Server content tree  | None  | None |  |
+ |**switchComputeContexts.py** | switches and validates  various compute contexts   |  None | None  | 83 sec |
+ |**navigateContentTree.py** | Navigates SAS Server content tree  | None  | None | 40 sec  |
 
 
 ### Visual Analytics 
