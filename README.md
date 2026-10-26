@@ -43,64 +43,31 @@ This folder contains the workload-definitions for scenario execution.
 Each scenario has an associated workload-definition for that scenarios. 
 mixed, complex and custom workload definitions can be built from these basic definitions. 
 
-###  Single Scenario workloads (sequential)
+###  Scenario workloads
 
-| Scenario         | workload-definitions                               |
-|------------------|---------------------------------------------|
-| **helloviya-simple** | helloviya-simple-wrkld-def.yaml
-| **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml
-| **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml
-| **sas-visual-analytics** | sas-visual-analytics-wrkld-def.yaml
+| Scenario         | workload-definitions                               | # of concurrent |
+| | | users |
+|------------------|---------------------------------------------|----| 
+| **helloviya-simple** | helloviya-simple-wrkld-def.yaml | 1 | 
+| **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml | 1 |
+| **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml | 1|
+| **sas-visual-analytics** | sas-visual-analytics-wrkld-def.yaml | 1|
+| **all basic workloads** | **1_all-basic-wrkld-def.yaml** | 1|
+| **all basic workloads** | **3_all-basic-wrkld-def.yaml** | 3|
+
 
 
 # Scenarios
 The `scenarios` folder contains the individual use cases used for validation.
 Each scenario bundles the required resources and test scripts necessary for execution.
 Before running the tests, several prerequisites may need to be completed—such as loading data, creating CAS libraries, importing projects, or generating reports.
-Refer to the [Resource-Setup](./RESOURCES-SETUP.md) section to finish the pre-requisites before running the tests.
+Refer to the Resource-Setup section below to finish the pre-requisites before running the tests.
 
 Each scenario represents a specific use case and includes everything needed to configure and validate your SAS Viya environment.
 Ensure that your Viya environment is properly set up with all required content before executing any scenario.
 
 If the required setup is incomplete, the tests may fail.  
 For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
-
-### helloviya-simple
-
-| testcase        | Description                              | data  | SAS Content |  Approx runtime  
-|------------------|---------------------------------------------|----------|------- | -------|
-| **logonoff.py** | Logs on/off from SASLogon | None |  None  |   6 sec   | 
-| **createCompute.py** | Creates a compute session in SAS Studio | None | None |  28 sec | 
-
-### helloviya-advanced 
-
-The helloviya-advanced test is a more indepth set of viya end to end tests that goes thru various 
-SAS viya aplications and makes sure applications are alive and well.
-
-| testcase        | Details                              | data   | SAS Content |  Approx runtime |
-|------------------|---------------------------------------------|----------|------- | ------|
-| **st_runsleep01.py** | Runs sas sleep program for 30 sec | None  | sleep_20.sas |  53 sec    |
-| **st_runsleep02.py** | Runs sas sleep program for 60 sec | None | sleep_40.sas |  72 sec |
-| **va_simplecreate01** | Creates a simple VA report using class data set |  class.csv  | None | 24 sec   | 
-
-### SAS Studio  
-
-Before you run this scenario, please makes sure to go to the resources section and create the SAS Content necessary to run  this scenario. 
-
-| testcase        | Details                              | data | SAS Content |  Approx runtime | 
-|------------------|---------------------------------------------|----------|------| ----- | 
-| **st_runsleep01.py** | Runs sas sleep program for 20 sec | None  |   sleep_20.sas |  53 sec |
-| **st_runsleep02.py** | Runs sas sleep program for 40 sec | None | sleep_40.sas |  72 sec  |
-| **st_analystoptimizeflow.py** | Runs Data Flow flow_from_analyst_optimize.flw Runs for about 2-3 min  |  None (uses sashelp data) | flow_from_analyst_optimize.flw | 2.34 min | 
-|**st_queryflow.py**  | Runs Data Flow queryFlow.flw Runs for about 3-4 min  | None (uses sashelp data). | queryFlow.flw  | 3.33 min   |
-|**st_40nodesflow.py** | Runs Data Flow 40nodes.flw Runs for about 3-4 min. | None (uses sashelp data) | 40nodes.flw.  | 3.48 min  | 
-
-### Visual Analytics 
-
-| testcase        | Details                              | data  | SAS Content  |   Approx runtime | 
-|------------------|---------------------------------------------|----------|-------|----- | 
-| **va_simplecreate01** | Creates a simple VA report using class data set |  class.csv | None |  24 sec  | 
-  
 
 ## Resource-Setup
 
@@ -119,6 +86,48 @@ This step however is going to be automated soon.
 |------------------|---------------------------------------------|----------|
 | data| datasets that needs to be loaded to cas  |  CAS Public Library | 
 | dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public --> sas-validation-scenarios |  
+
+## Scenario Details
+
+### helloviya-simple
+
+| testcase        | Description                              | data  | SAS Content |  Approx runtime  
+|------------------|---------------------------------------------|----------|------- | -------|
+| **logonoff.py** | Logs on/off from SASLogon | None |  None  |   6 sec   | 
+| **createCompute.py** | Creates a compute session in SAS Studio | None | None |  28 sec | 
+
+### helloviya-advanced 
+
+The helloviya-advanced test is a more indepth set of viya end to end tests that goes thru various 
+SAS viya aplications and makes sure applications are alive and well.
+
+| testcase        | Details                              | data   | SAS Content |  Approx runtime |
+|------------------|---------------------------------------------|----------|------- | ------|
+| **runSASprogram_helloviya.py** | Runs sas sleep program for 40 sec | None | helloviya.sas |  72 sec |
+| **createVAReport.py** | Creates a simple VA report using class data set |  class.csv  | None | 24 sec   | 
+
+### sas-data-ai-studio 
+
+Before you run this scenario, please makes sure to go to the resources section and create the SAS Content necessary to run  this scenario. 
+
+| testcase        | Details                              | data | SAS Content |  Approx runtime | 
+|------------------|---------------------------------------------|----------|------| ----- | 
+| **runSASProgran_helloviya.py** | Runs sas sleep program for 40 sec | None | sleep_40.sas |  72 sec  |
+| **runDataFlow_analystoptimizeflow.py** | Runs Data Flow flow_from_analyst_optimize.flw Runs for about 2-3 min  |  None (uses sashelp data) | flow_from_analyst_optimize.flw | 2.34 min | 
+|**runDataFlow_queryflow.py**  | Runs Data Flow queryFlow.flw Runs for about 3-4 min  | None (uses sashelp data). | queryFlow.flw  | 3.33 min   |
+|**runDataFlow_40nodesflow.py** | Runs Data Flow 40nodes.flw Runs for about 3-4 min. | None (uses sashelp data) | 40nodes.flw.  | 3.48 min  |
+ |**switchComputeContexts.py** |  |  | |  |
+ |**navigateContentTree.py** |  |  | |  |
+
+
+### Visual Analytics 
+
+| testcase        | Details                              | data  | SAS Content  |   Approx runtime | 
+|------------------|---------------------------------------------|----------|-------|----- | 
+| **createVaReport.py** | Creates a simple VA report using class data set |  class.csv | None |  24 sec  | 
+  
+
+
 | sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios |
 
 
