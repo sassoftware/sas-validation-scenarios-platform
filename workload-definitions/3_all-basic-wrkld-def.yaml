@@ -1,10 +1,10 @@
 workload-definitions:
   workload-definition-specs:
-    - name: all-basic-scenarios
-      description: Run All Basic Validation Scenarios
+    - name: 3-all-basic-scenarios
+      description: 3 users run of all Basic Validation Scenarios
       custom-resource-spec:
         namespace: testing
-        config-map-name: all-basic-scenarios-map
+        config-map-name: 3-all-basic-scenarios-map
         k8s-operator: locust-k8s-operator.yaml
         workloads:
           - name: logon-off
