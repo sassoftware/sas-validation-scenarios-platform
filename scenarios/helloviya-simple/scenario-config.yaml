@@ -4,7 +4,7 @@ scenario-config:
   runtime: locust
   entrypoints:
     - tests/logonoff.py
-    - tests/createcompute.py
+    - tests/createCompute.py
   workload-definitions:
     - workload-definitions/helloviya-simple-wrkld-def.yaml
   required-resources: []

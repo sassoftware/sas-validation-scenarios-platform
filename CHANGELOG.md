@@ -55,6 +55,6 @@ branch `2026-08-Dev`.
 
 ### Known issues
 
-- Workload definitions reference `switchComputeContext.py` and `createCompute.py`, but the test files are
-  `switchComputeContexts.py` and `createcompute.py` (upstream issue).
+- Workload definitions reference `switchComputeContext.py`, but the test file is `switchComputeContexts.py`
+  (upstream issue).
 - `1_all-basic` and `3_all-basic` workload definitions share the name `all-basic-scenarios`.

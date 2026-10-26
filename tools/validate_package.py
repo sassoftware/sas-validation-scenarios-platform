@@ -18,6 +18,7 @@ Release tags are the version prefixed with "v", e.g. v2026.09 or v2026.09.1.
 --strict               treat warnings as errors
 """
 import argparse
+import difflib
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,25 @@ from pathlib import Path
 import yaml
 
 VERSION_PATTERN = r"\d{4}\.\d{2}(?:\.[1-9]\d*)?"
+
+
+def missing_path_error(scenario_id: str, kind: str, shown: str, target: Path, key: str,
+                       config_rel: Path, base_desc: str, root: Path) -> str:
+    """Describe a missing path: where it is declared, how it is resolved and the closest existing match."""
+    lines = [f"[{scenario_id}] missing {kind}: {shown}",
+             f"    declared under '{key}' in {config_rel} (paths are relative to {base_desc})"]
+    parent = target.parent
+    if parent.is_dir():
+        candidates = [c.name for c in parent.iterdir() if not c.name.startswith(".")]
+        exact_case = [c for c in candidates if c.lower() == target.name.lower() and c != target.name]
+        close = exact_case or difflib.get_close_matches(target.name, candidates, n=1, cutoff=0.6)
+        if close:
+            suggestion = (parent / close[0]).relative_to(root)
+            lines.append(f"    did you mean {suggestion}?"
+                         + (" (names differ only in letter case)" if exact_case else ""))
+    else:
+        lines.append(f"    directory {parent.relative_to(root) if parent.is_relative_to(root) else parent} does not exist")
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -108,16 +128,21 @@ def main() -> int:
             errors.append(f"Scenario id mismatch in {scenario_path}/scenario-config.yaml "
                           f"(found '{config.get('id')}', expected '{scenario_id}')")
 
+        config_rel = config_path.relative_to(root)
         entrypoints = config.get("entrypoints") or []
         for entrypoint in entrypoints:
             if not (scenario_root / entrypoint).is_file():
-                errors.append(f"[{scenario_id}] missing entrypoint: {scenario_path}/{entrypoint}")
+                errors.append(missing_path_error(scenario_id, "entrypoint", f"{scenario_path}/{entrypoint}",
+                                                 scenario_root / entrypoint, "entrypoints", config_rel,
+                                                 f"the scenario folder {scenario_path}", root))
         for resource in config.get("required-resources") or []:
             if not (root / resource).exists():
-                errors.append(f"[{scenario_id}] missing required resource: {resource}")
+                errors.append(missing_path_error(scenario_id, "required resource", resource, root / resource,
+                                                 "required-resources", config_rel, "the package root", root))
         for workload in config.get("workload-definitions") or []:
             if not (root / workload).is_file():
-                errors.append(f"[{scenario_id}] missing workload definition: {workload}")
+                errors.append(missing_path_error(scenario_id, "workload definition", workload, root / workload,
+                                                 "workload-definitions", config_rel, "the package root", root))
 
         # Tests on disk that are neither entrypoints nor modules imported by one.
         tests_dir = scenario_root / "tests"

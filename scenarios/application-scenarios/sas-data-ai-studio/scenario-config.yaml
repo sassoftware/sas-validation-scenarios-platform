@@ -12,7 +12,7 @@ scenario-config:
     - tests/executeCopilotChat_1.py
     - tests/executeCopilotChat_2.py
   workload-definitions:
-    - workload-definitions/sas-data-ai-studio.yaml
+    - workload-definitions/sas-data-ai-studio-wrkld-def.yaml
   required-resources:
     - resources/sas_program/helloviya.sas
     - resources/dataflows/queryFlow.flw
