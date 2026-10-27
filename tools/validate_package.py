@@ -7,19 +7,44 @@ and test files that exist on disk but are not registered in the manifest, which 
 how content arriving from an upstream sync gets noticed.
 
 Usage:
-  tools/validate_package.py [--root DIR] [--tag YYYY.MM.N] [--expected-repository GROUP/NAME]
+  tools/validate_package.py [--root DIR] [--tag vYYYY.MM[.N]] [--expected-repository GROUP/NAME]
                             [--strict]
 
---tag                  also require manifest version == tag and viya-cadence == YYYY.MM
+Versions are YYYY.MM for the first release of a cadence and YYYY.MM.N (N >= 1) for patches.
+Release tags are the version prefixed with "v", e.g. v2026.09 or v2026.09.1.
+
+--tag                  also require tag == "v" + manifest version and viya-cadence == YYYY.MM
 --expected-repository  also require manifest repository to match (skipped when omitted)
 --strict               treat warnings as errors
 """
 import argparse
+import difflib
 import re
 import sys
 from pathlib import Path
 
 import yaml
+
+VERSION_PATTERN = r"\d{4}\.\d{2}(?:\.[1-9]\d*)?"
+
+
+def missing_path_error(scenario_id: str, kind: str, shown: str, target: Path, key: str,
+                       config_rel: Path, base_desc: str, root: Path) -> str:
+    """Describe a missing path: where it is declared, how it is resolved and the closest existing match."""
+    lines = [f"[{scenario_id}] missing {kind}: {shown}",
+             f"    declared under '{key}' in {config_rel} (paths are relative to {base_desc})"]
+    parent = target.parent
+    if parent.is_dir():
+        candidates = [c.name for c in parent.iterdir() if not c.name.startswith(".")]
+        exact_case = [c for c in candidates if c.lower() == target.name.lower() and c != target.name]
+        close = exact_case or difflib.get_close_matches(target.name, candidates, n=1, cutoff=0.6)
+        if close:
+            suggestion = (parent / close[0]).relative_to(root)
+            lines.append(f"    did you mean {suggestion}?"
+                         + (" (names differ only in letter case)" if exact_case else ""))
+    else:
+        lines.append(f"    directory {parent.relative_to(root) if parent.is_relative_to(root) else parent} does not exist")
+    return "\n".join(lines)
 
 
 def main() -> int:
@@ -47,18 +72,23 @@ def main() -> int:
         if field not in manifest:
             errors.append(f"release-manifest.yaml is missing '{field}'")
 
-    version = str(manifest.get("version", ""))
+    raw_version = manifest.get("version")
+    if raw_version is not None and not isinstance(raw_version, str):
+        # Unquoted YAML like 2026.10 parses as the float 2026.1.
+        errors.append(f"Manifest version must be a quoted string, e.g. version: \"2026.10\" "
+                      f"(unquoted, YAML reads it as the number {raw_version})")
+    version = str(raw_version or "")
     cadence = str(manifest.get("viya-cadence", ""))
-    if version and not re.fullmatch(r"\d{4}\.\d{2}\.\d+", version):
-        errors.append(f"Manifest version must be YYYY.MM.PATCH: {version}")
+    if version and not re.fullmatch(VERSION_PATTERN, version):
+        errors.append(f"Manifest version must be YYYY.MM or YYYY.MM.N with N >= 1: {version}")
     if version and cadence and ".".join(version.split(".")[:2]) != cadence:
         errors.append(f"Manifest viya-cadence '{cadence}' does not match version '{version}'")
 
     if args.tag:
-        if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", args.tag):
-            errors.append(f"Release tag must be YYYY.MM.PATCH: {args.tag}")
-        if version != args.tag:
-            errors.append(f"Manifest version '{version}' does not match tag '{args.tag}'")
+        if not re.fullmatch("v" + VERSION_PATTERN, args.tag):
+            errors.append(f"Release tag must be vYYYY.MM or vYYYY.MM.N with N >= 1: {args.tag}")
+        if f"v{version}" != args.tag:
+            errors.append(f"Release tag '{args.tag}' does not match manifest version '{version}' (expected 'v{version}')")
 
     if args.expected_repository and manifest.get("repository") != args.expected_repository:
         errors.append(
@@ -98,16 +128,21 @@ def main() -> int:
             errors.append(f"Scenario id mismatch in {scenario_path}/scenario-config.yaml "
                           f"(found '{config.get('id')}', expected '{scenario_id}')")
 
+        config_rel = config_path.relative_to(root)
         entrypoints = config.get("entrypoints") or []
         for entrypoint in entrypoints:
             if not (scenario_root / entrypoint).is_file():
-                errors.append(f"[{scenario_id}] missing entrypoint: {scenario_path}/{entrypoint}")
+                errors.append(missing_path_error(scenario_id, "entrypoint", f"{scenario_path}/{entrypoint}",
+                                                 scenario_root / entrypoint, "entrypoints", config_rel,
+                                                 f"the scenario folder {scenario_path}", root))
         for resource in config.get("required-resources") or []:
             if not (root / resource).exists():
-                errors.append(f"[{scenario_id}] missing required resource: {resource}")
+                errors.append(missing_path_error(scenario_id, "required resource", resource, root / resource,
+                                                 "required-resources", config_rel, "the package root", root))
         for workload in config.get("workload-definitions") or []:
             if not (root / workload).is_file():
-                errors.append(f"[{scenario_id}] missing workload definition: {workload}")
+                errors.append(missing_path_error(scenario_id, "workload definition", workload, root / workload,
+                                                 "workload-definitions", config_rel, "the package root", root))
 
         # Tests on disk that are neither entrypoints nor modules imported by one.
         tests_dir = scenario_root / "tests"

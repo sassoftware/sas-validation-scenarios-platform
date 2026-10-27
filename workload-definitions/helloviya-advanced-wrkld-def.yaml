@@ -7,28 +7,19 @@ workload-definitions:
         config-map-name: helloviya-advanced-map
         k8s-operator: locust-k8s-operator.yaml
         workloads:
-          - name: st-runsleep01
+          - name: run-sasprogram-helloviya
             scenario-config: helloviya-advanced/scenario-config.yaml
             path: helloviya-advanced/tests
-            task: st_runsleep01.py
+            task: runSASProgram_helloviya.py
             csv: stats.csv
             users: 1
             spawn-rate: 3
             iterations: 1
-            worker-replicas: 1
-          - name: st-runsleep02
+            worker-replicas: 1    
+          - name: create-va-report
             scenario-config: helloviya-advanced/scenario-config.yaml
             path: helloviya-advanced/tests
-            task: st_runsleep02.py
-            csv: stats.csv
-            users: 1
-            spawn-rate: 3
-            iterations: 1
-            worker-replicas: 1
-          - name: va-simplecreate01
-            scenario-config: helloviya-advanced/scenario-config.yaml
-            path: helloviya-advanced/tests
-            task: va_simplecreate01.py
+            task: createVAReport.py
             csv: stats.csv
             users: 1
             spawn-rate: 3

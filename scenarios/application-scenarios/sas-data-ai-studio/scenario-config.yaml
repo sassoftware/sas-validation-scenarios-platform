@@ -1,0 +1,49 @@
+scenario-config:
+  id: sas-data-ai-studio
+  display-name: SAS Data and AI Studio
+  runtime: locust
+  entrypoints:
+    - tests/runSASProgram_helloviya.py
+    - tests/runDataFlow_queryflow.py
+    - tests/runDataFlow_analystoptimizeflow.py
+    - tests/runDataFlow_40nodesflow.py
+    - tests/switchComputeContexts.py
+    - tests/navigateContentTree.py
+    - tests/executeCopilotChat_1.py
+    - tests/executeCopilotChat_2.py
+  workload-definitions:
+    - workload-definitions/sas-data-ai-studio-wrkld-def.yaml
+  required-resources:
+    - resources/sas_program/helloviya.sas
+    - resources/dataflows/queryFlow.flw
+    - resources/dataflows/40nodes.flw
+    - resources/dataflows/flow_from_analyst_optimize.flw
+
+  name: sas-studio
+  description: SAS Studio scenarios
+  dependencies:
+    # List of resources the needed as part of the config map generation.
+    # The type can be one of the following:
+    #   common - A common framework file (path is relative to root of framework/execution/common)
+    #   plugin-common - A common library shipped with this plugin (path is relative to the root of the plugin,
+    #     the folder holding release-manifest.yaml, e.g. scenarios/common). File names must not clash with common files.
+    #   resource - A resource file that will be copied to the NFS mount (path is relative to the scenario folder)
+    #   cli-profile - A sas-viya-cli profile template.  This is used to create a profile for the cli to use when running commands 
+    #     (path is relative to the root of framework/python/templates folder).
+    #   trusted-certs - A trusted certs file to be used when running commands.  The path and file are placeholders, 
+    #     name are substituted when creating the config map.
+    - type: common
+      path: framework/execution/common
+      file: events.py
+    - type: plugin-common
+      path: scenarios/common
+      file: auth.py
+    - type: common
+      path: framework/execution/common
+      file: exception.py
+    - type: common
+      path: framework/execution/common
+      file: scenario_utils.py
+    - type: plugin-common
+      path: scenarios/common
+      file: studio_actions.py

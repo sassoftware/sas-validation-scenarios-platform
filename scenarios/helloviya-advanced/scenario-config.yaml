@@ -3,14 +3,12 @@ scenario-config:
   display-name: Hello Viya Advanced
   runtime: locust
   entrypoints:
-    - tests/st_runsleep01.py
-    - tests/st_runsleep02.py
-    - tests/va_simplecreate01.py
+    - tests/runSASProgram_helloviya.py
+    - tests/createVAReport.py
   workload-definitions:
     - workload-definitions/helloviya-advanced-wrkld-def.yaml
   required-resources:
-    - resources/sas_program/sleep_20.sas
-    - resources/sas_program/sleep_40.sas
+    - resources/sas_program/helloviya.sas
     - resources/data/class.csv
 
   name: hello-viya-advanced
@@ -19,6 +17,8 @@ scenario-config:
     # List of resources the needed as part of the config map generation.
     # The type can be one of the following:
     #   common - A common framework file (path is relative to root of framework/execution/common)
+    #   plugin-common - A common library shipped with this plugin (path is relative to the root of the plugin,
+    #     the folder holding release-manifest.yaml, e.g. scenarios/common). File names must not clash with common files.
     #   resource - A resource file that will be copied to the NFS mount (path is relative to the scenario folder)
     #   cli-profile - A sas-viya-cli profile template.  This is used to create a profile for the cli to use when running commands 
     #     (path is relative to the root of framework/python/templates folder).
@@ -29,13 +29,13 @@ scenario-config:
       file: events.py
     - type: common
       path: framework/execution/common
-      file: auth.py
-    - type: common
-      path: framework/execution/common
       file: exception.py
     - type: common
       path: framework/execution/common
       file: scenario_utils.py  
-    - type: common
-      path: framework/execution/common
+    - type: plugin-common
+      path: scenarios/common
+      file: auth.py
+    - type: plugin-common
+      path: scenarios/common
       file: studio_actions.py  

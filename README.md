@@ -1,19 +1,34 @@
 # sas-validation-scenarios-platform
 
-Validation scenario packages for SAS Viya 4. The
-[sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes them.
+This is the platform package for the SAS Validation scenarios. 
 
-This repository holds **scenario content only**: tests, workload definitions, and the resources those tests
-use. The execution framework, generators, and CLI stay in the framework repository. The two release
-independently. This repository publishes versioned scenario packages, and the framework installs and runs them.
+> [!NOTE]
+> This branch of the project is optimized for **2026.08 Viya 4 deployments.**
+
+
+The [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) execution framework consumes this package as a **plugin**. 
+
+This repository holds **scenario content only** which are: 
+>     tests
+>     workload definitions
+>     and the resources those tests use
+ 
+The execution framework, generators, and sas-validation cli stay in the [sas-validation-scenarios](https://gitlab.sas.com/aat/sas-validation-scenarios) framework repository. 
+
+The SAS Validation Scenarios framework and the plugins releases independently. They are not dependent on each other. This separation of framework and plugins gives us ability to keep things clean, organised and release as and when packages become available.   
+
+This sas-validation-scenarios-platform repository publishes versioned scenario packages which can be installed and executed/run using the sas-validation cli.
 
 ## Package layout
+
+### plugin name: platform
+
 
 ```
 release-manifest.yaml        # package identity + list of included scenarios
 scenarios/                   # one directory per scenario
-workload-definitions/        # Locust/Kubernetes workload specs
-resources/                   # shared data, dataflows, SAS programs and solution content
+workload-definitions/        # locust/kubernetes workload specs
+resources/                   # shared data, dataflows, SAS programs etc
 tools/                       # validation, packaging and upstream-sync scripts (not packaged)
 ```
 
@@ -22,150 +37,105 @@ tools/                       # validation, packaging and upstream-sync scripts (
 | ID | Path | Entrypoints |
 |---|---|---|
 | `helloviya-simple` | `scenarios/helloviya-simple` | 2 |
-| `helloviya-advanced` | `scenarios/helloviya-advanced` | 3 |
-| `sas-studio` | `scenarios/application-scenarios/sas-studio` | 9 |
+| `helloviya-advanced` | `scenarios/helloviya-advanced` | 2 |
+| `sas-data-ai-studio` | `scenarios/application-scenarios/sas-data-ai-studio` | 6 |
 | `sas-visual-analytics` | `scenarios/application-scenarios/sas-visual-analytics` | 1 |
-| `sas-viya-cli` | `scenarios/technology-scenarios/sas-viya-cli` | 1 |
-| `loadtest-studio-only` | `scenarios/loadtest-scenarios/studio-only` | 1 (imports 3 user modules) |
-| `sas-insurance-cap-mgt` | `scenarios/solution-scenarios/sas-insurance-cap-mgt` | 1 |
 
-`workload-definitions/1_all-basic-wrkld-def.yaml` and `3_all-basic-wrkld-def.yaml` are aggregate
-definitions that cover several scenarios, so no single scenario owns them.
+# Workload Definitions
 
-`scenarios/technology-scenarios/compute` and `scenarios/loadtest-scenarios/visual-analytics-only` are synced
-from upstream and shipped in the archive. They are **not registered** in `release-manifest.yaml` because they
-have no tests yet, and the framework requires at least one entrypoint. Register them once tests land. Until
-then `tools/validate_package.py` warns that they're unregistered.
+This folder contains the workload-definitions for scenario execution. 
+Each scenario has an associated workload-definition for that scenarios. 
+mixed, complex and custom workload definitions can be built from these basic definitions. 
 
-## Versioning and cadence
+###  Scenario workloads
 
-SAS Viya changes between cadences, so scenario content is maintained per cadence:
+| Scenario         | workload-definitions           | # of concurrent users |
+|-------|---------------------------------------------|----| 
+| **helloviya-simple** | helloviya-simple-wrkld-def.yaml | 1 | 
+| **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml | 1 |
+| **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml | 1|
+| **sas-visual-analytics** | sas-visual-analytics-wrkld-def.yaml | 1|
+| **all basic workloads** | **1_all-basic-wrkld-def.yaml** | 1|
+| **all basic workloads** | **3_all-basic-wrkld-def.yaml** | 3|
 
-- **Branch**: a mutable maintenance line for one cadence, e.g. `2026.08`
-- **Tag**: an immutable release cut from that branch, e.g. `2026.08.1`
-- **Release asset**: `sas-validation-scenarios-platform-<version>.tar.gz` plus a SHA-256 checksum, published
-  to the project's Generic Package Registry and linked from the GitLab release
 
-Consumers install by version, never by branch. Use the package whose `viya-cadence` matches your SAS Viya deployment.
 
-### Cutting a release
+# Scenarios
+The `scenarios` folder contains the individual use cases used for validation.
+Each scenario bundles the required resources and test scripts necessary for execution.
+Before running the tests, several prerequisites may need to be completed—such as loading data, creating CAS libraries, importing projects, or generating reports.
+Refer to the Resource-Setup section below to finish the pre-requisites before running the tests.
 
-1. On the cadence branch, set `version` in `release-manifest.yaml` to the release version (e.g. `2026.08.1`)
-   and update `CHANGELOG.md`.
-2. Run `python3 tools/validate_package.py --tag 2026.08.1`.
-3. Commit, then push the tag `2026.08.1`. `.gitlab-ci.yml` validates, builds, uploads and creates the release.
-   `.github/workflows/release.yml` does the same for a GitHub mirror.
+Each scenario represents a specific use case and includes everything needed to configure and validate your SAS Viya environment.
+Ensure that your Viya environment is properly set up with all required content before executing any scenario.
 
-To build an archive locally (GNU tar required, `brew install gnu-tar` on macOS):
+If the required setup is incomplete, the tests may fail.  
+For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
 
-```bash
-tools/build_package.sh 2026.08.1 /tmp
-```
+## Resource-Setup
 
-## Syncing from the framework repository
+The scenarios expect contents such as data, sas studio flows, va reports, sas programs and other items in order to run successfully. 
+These resources are all available in the [resources](./resources) folder. 
 
-Scenario development still happens in `aat/sas-validation-scenarios` under `validation-scenarios/`.
-This repository shares that folder's history through `git subtree split`, so new upstream commits can be merged
-in at any time:
+### Very Important: 
+The tests expects the content that it needs to be in the following location. **Imp: Please create this directory on your viya SAS Content folder**
 
-```bash
-# From this repository, with a local clone of the framework repository alongside it
-tools/sync-from-framework.sh ../sas-validation-scenarios-08-Dev 2026-08-Dev 2026.08
-```
+**`SAS Content --> Public --> sas-validation-scenarios`** 
 
-The script:
+They need to be uploaded to the viya system before the tests can be run successfully. 
 
-1. fetches the framework repository and splits `validation-scenarios/` from `origin/<upstream-branch>`.
-   Splitting is deterministic, so only new commits get merged.
-2. merges the split into the target branch.
-3. deletes framework-only paths listed in `tools/sync-exclude.txt` again, including modify/delete conflicts on them.
-4. stops on any other conflict so you can resolve it by hand. Typically that's a `scenario-config.yaml`
-   where upstream and the manifest fields changed the same lines.
-5. runs `tools/validate_package.py`. Warnings flag new tests or scenario folders that still need adding to
-   `entrypoints` or `release-manifest.yaml`.
 
-Branch mapping: framework `YYYY-MM-Dev` → this repository's `YYYY.MM` (and `main` for the latest cadence).
 
-## Authoring a scenario
+Currently the process to load SAS Content is a manual process by the user loading them into their system themselves.
+This step however is going to be automated soon. 
 
-While scenario development still happens upstream, write the test code in the framework repository and sync
-it here. Only the manifest fields and the `release-manifest.yaml` registration are edited in this repository.
+| Content Type       | Details                              | Location  |  
+|------------------|---------------------------------------------|----------|
+| data| datasets that needs to be loaded to cas  |  CAS Public Library | 
+| dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public --> sas-validation-scenarios |  
+| sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios 
 
-Each scenario directory contains a `scenario-config.yaml` holding both the package manifest fields and
-the legacy generator fields:
 
-```yaml
-scenario-config:
-  id: my-scenario                  # must match the id in release-manifest.yaml
-  display-name: My Scenario
-  runtime: locust
-  entrypoints:                     # relative to the scenario directory
-    - tests/my_test.py
-  workload-definitions:            # relative to the package root
-    - workload-definitions/my-scenario-wrkld-def.yaml
-  required-resources: []           # relative to the package root
+## Scenario Details
 
-  name: my-scenario
-  description: What this scenario exercises
-  dependencies:
-    - type: common
-      path: framework/execution/common
-      file: events.py
-```
+### helloviya-simple
 
-Then register it in `release-manifest.yaml`:
+| testcase        | Description                              | cas data  | SAS Content |  Approx runtime  
+|------------------|---------------------------------------------|----------|------- | -------|
+| **logonoff.py** | Logs on/off from SASLogon | None |  None  |   6 sec   | 
+| **createCompute.py** | Creates a compute session in SAS Studio | None | None |  28 sec | 
 
-```yaml
-scenarios:
-  - id: my-scenario
-    path: scenarios/my-scenario
-```
+### helloviya-advanced 
 
-Notes:
+The helloviya-advanced test is a more indepth set of viya end to end tests that goes thru various 
+SAS viya aplications and makes sure applications are alive and well.
 
-- The file must stay named `scenario-config.yaml` — workload definitions reference it by path.
-- Keep the `dependencies` block. It drives config map generation and is read separately from the
-  manifest fields.
-- `entrypoints` resolve from the scenario directory; `workload-definitions` and `required-resources`
-  resolve from the package root.
+| testcase        | Details                              | cas data   | SAS Content |  Approx runtime |
+|------------------|---------------------------------------------|----------|------- | ------|
+| **runSASprogram_helloviya.py** | Runs sas sleep program for 40 sec | None | helloviya.sas |  72 sec |
+| **createVAReport.py** | Creates a simple VA report using class data set |  class.csv  | None | 24 sec   | 
 
-### Where resources belong
+### sas-data-ai-studio 
 
-Two locations serve different mechanisms:
+Before you run this scenario, please makes sure to go to the resources section and create the SAS Content necessary to run  this scenario. 
 
-| Location | Consumed by | Purpose |
-|---|---|---|
-| `resources/` at the package root | resource setup / data transfer | content provisioned into SAS Viya |
-| `resources/` inside a scenario | `type: resource` dependencies | files mounted into the test pod |
+| testcase        | Details                              | cas data | SAS Content |  Approx runtime | 
+|------------------|---------------------------------------------|----------|------| ----- | 
+| **runSASProgran_helloviya.py** | Runs sas sleep program for 40 sec | None | helloviya.sas |  72 sec  |
+| **runDataFlow_analystoptimizeflow.py** | Runs Data Flow flow_from_analyst_optimize.flw Runs for about 2-3 min  |  None (uses sashelp data) | flow_from_analyst_optimize.flw | 2.34 min | 
+|**runDataFlow_queryflow.py**  | Runs Data Flow queryFlow.flw Runs for about 3-4 min  | None (uses sashelp data). | queryFlow.flw  | 3.33 min   |
+|**runDataFlow_40nodesflow.py** | Runs Data Flow 40nodes.flw Runs for about 3-4 min. | None (uses sashelp data) | 40nodes.flw.  | 3.48 min  |
+ |**switchComputeContexts.py** | switches and validates  various compute contexts   |  None | None  | 83 sec |
+ |**navigateContentTree.py** | Navigates SAS Server content tree  | None  | None | 40 sec  |
 
-A `type: resource` dependency resolves relative to the **scenario** directory, and generation fails if
-the file is missing there.
 
-Run `python3 tools/validate_package.py` to check the manifest, ids, entrypoints, workload definitions and
-required resources.
+### Visual Analytics 
 
-## Validating changes
+| testcase        | Details  | data  | SAS Content  |   Approx runtime | 
+|------------------|---------------------------------------------|----------|-------|----- | 
+| **createVaReport.py** | Creates a simple VA report using class data set |  class.csv | None |  24 sec  | 
+  
 
-Validate every scenario before opening a merge request:
 
-```bash
-python3 tools/validate_package.py
-# With the framework CLI installed:
-for id in $(python3 -c "import yaml;print(' '.join(s['id'] for s in yaml.safe_load(open('release-manifest.yaml'))['scenarios']))"); do
-  sas-validation validate . --scenario "$id"
-done
-```
 
-## Known issues
 
-- `sas-viya-cli` and `sas-insurance-cap-mgt` workload generation fails. Their `cli-profile` dependency points
-  to `framework/execution/common/config.json`, which the framework doesn't ship.
-- The framework only discovers workload definitions at the top level of `workload-definitions/`.
-  `solutions/sas-insu-cap-mgt-wkld-def.yaml` is not listed by name; pass it as a file path instead.
-- `1_all-basic-wrkld-def.yaml` and `3_all-basic-wrkld-def.yaml` both declare the workload name
-  `all-basic-scenarios`.
-- `loadtest-scenarios/studio-only` and `visual-analytics-only` both declare the legacy `name: sas-studio`.
-
-## License
-
-Apache 2.0.
