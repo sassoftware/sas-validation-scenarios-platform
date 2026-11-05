@@ -35,8 +35,6 @@ class hello_cli(PlaywrightUser):
             self.user = user_ray[0]
             self.password = user_ray[1]
 
-        page.set_default_timeout(timeout=self.TIMEOUT_LONG)
-
         self.logger.info(f"Starting new hello_cli test for user {self.user}")
  
         async with event(self, "01: Starting New hello_viya cli batch tests"):
