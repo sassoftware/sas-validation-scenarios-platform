@@ -5,6 +5,8 @@
 # <version> is YYYY.MM for the first release of a cadence or YYYY.MM.N (N >= 1) for a patch,
 # e.g. 2026.09 or 2026.09.1. A leading "v" is accepted and ignored. The release tag is v<version>
 # so it never collides with the YYYY.MM cadence branch.
+# Pre-release builds add a ".dev" or ".devM" suffix, e.g. 2026.09.dev or 2026.09.dev2 (tag v2026.09.dev).
+# The manifest version must match, e.g. version: "2026.09.dev".
 #
 # Validates the package, builds sas-validation-scenarios-platform-<version>.tar.gz and .sha256,
 # then runs `glab release create`. That command creates tag v<version> on the pushed HEAD commit, uploads both files
@@ -47,8 +49,8 @@ done
 if $assume_yes && ! $replace; then echo "ERROR: --yes is only valid with --replace" >&2; exit 2; fi
 version="${version#v}"
 
-[[ "$version" =~ ^[0-9]{4}\.[0-9]{2}(\.[1-9][0-9]*)?$ ]] \
-  || { echo "ERROR: version must be YYYY.MM or YYYY.MM.N with N >= 1: $version" >&2; exit 1; }
+[[ "$version" =~ ^[0-9]{4}\.[0-9]{2}(\.[1-9][0-9]*)?(\.dev[0-9]*)?$ ]] \
+  || { echo "ERROR: version must be YYYY.MM[.N][.dev[M]] with N >= 1: $version" >&2; exit 1; }
 
 host="${GITLAB_HOST:-gitlab.sas.com}"
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"

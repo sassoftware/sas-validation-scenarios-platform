@@ -7,11 +7,12 @@ and test files that exist on disk but are not registered in the manifest, which 
 how content arriving from an upstream sync gets noticed.
 
 Usage:
-  tools/validate_package.py [--root DIR] [--tag vYYYY.MM[.N]] [--expected-repository GROUP/NAME]
+  tools/validate_package.py [--root DIR] [--tag vYYYY.MM[.N][.devM]] [--expected-repository GROUP/NAME]
                             [--strict]
 
 Versions are YYYY.MM for the first release of a cadence and YYYY.MM.N (N >= 1) for patches.
-Release tags are the version prefixed with "v", e.g. v2026.09 or v2026.09.1.
+Pre-release builds add a ".dev" or ".devM" suffix, e.g. 2026.09.dev or 2026.09.dev2.
+Release tags are the version prefixed with "v", e.g. v2026.09, v2026.09.1 or v2026.09.dev.
 
 --tag                  also require tag == "v" + manifest version and viya-cadence == YYYY.MM
 --expected-repository  also require manifest repository to match (skipped when omitted)
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import yaml
 
-VERSION_PATTERN = r"\d{4}\.\d{2}(?:\.[1-9]\d*)?"
+VERSION_PATTERN = r"\d{4}\.\d{2}(?:\.[1-9]\d*)?(?:\.dev\d*)?"
 
 
 def missing_path_error(scenario_id: str, kind: str, shown: str, target: Path, key: str,
@@ -80,13 +81,13 @@ def main() -> int:
     version = str(raw_version or "")
     cadence = str(manifest.get("viya-cadence", ""))
     if version and not re.fullmatch(VERSION_PATTERN, version):
-        errors.append(f"Manifest version must be YYYY.MM or YYYY.MM.N with N >= 1: {version}")
+        errors.append(f"Manifest version must be YYYY.MM[.N][.dev[M]] with N >= 1: {version}")
     if version and cadence and ".".join(version.split(".")[:2]) != cadence:
         errors.append(f"Manifest viya-cadence '{cadence}' does not match version '{version}'")
 
     if args.tag:
         if not re.fullmatch("v" + VERSION_PATTERN, args.tag):
-            errors.append(f"Release tag must be vYYYY.MM or vYYYY.MM.N with N >= 1: {args.tag}")
+            errors.append(f"Release tag must be vYYYY.MM[.N][.dev[M]] with N >= 1: {args.tag}")
         if f"v{version}" != args.tag:
             errors.append(f"Release tag '{args.tag}' does not match manifest version '{version}' (expected 'v{version}')")
 
