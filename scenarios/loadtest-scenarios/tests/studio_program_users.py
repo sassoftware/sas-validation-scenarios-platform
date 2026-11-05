@@ -42,11 +42,11 @@ class studio_program_flow:
             async with event(self, "sp_07: Running sleep_80.sas program"):
                 await run_prg(page, self.logger, "sleep_80.sas", user)
 
-            async with event(self, "08: Running sleep_100.sas program"):
+            async with event(self, "sp_08: Running sleep_100.sas program"):
                 await run_prg(page, self.logger, "sleep_100.sas", user)
         finally:
             try:
-                async with event(self, "sp_10: Signing Out"):
+                async with event(self, "sp_09: Signing Out"):
                     await sign_out(page, self.logger, user)
             except Exception:
                 self.logger.exception(f"sign out failed for {user}")
