@@ -32,6 +32,9 @@ scenario-config:
     - type: common
       path: framework/execution/common
       file: scenario_utils.py
+    - type: plugin-common
+      path: scenarios/common
+      file: viyacli_actions.py
     - type: resource
       path: resources
       file: hello_cli.sas
