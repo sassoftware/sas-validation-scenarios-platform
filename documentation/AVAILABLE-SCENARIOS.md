@@ -1,3 +1,11 @@
+
+| ID | Path | Entrypoints |
+|---|---|---|
+| `helloviya-simple` | `scenarios/helloviya-simple` | 2 |
+| `helloviya-advanced` | `scenarios/helloviya-advanced` | 2 |
+| `sas-data-ai-studio` | `scenarios/application-scenarios/sas-data-ai-studio` | 6 |
+| `sas-visual-analytics` | `scenarios/application-scenarios/sas-visual-analytics` | 1 |
+
 ### helloviya-simple
 
 | testcase        | Description                              | cas data  | SAS Content |  Approx runtime  
