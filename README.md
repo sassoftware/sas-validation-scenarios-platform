@@ -32,14 +32,19 @@ resources/                   # shared data, dataflows, SAS programs etc
 tools/                       # validation, packaging and upstream-sync scripts (not packaged)
 ```
 
-## Included scenarios
+# Scenarios
+The `scenarios` folder contains the individual use cases used for validation.
+Each scenario bundles the required resources and test scripts necessary for execution.
+Before running the tests, several prerequisites may need to be completed—such as loading data, creating CAS libraries, importing projects, or generating reports.
+Refer to the Resource-Setup section below to finish the pre-requisites before running the tests.
 
-| ID | Path | Entrypoints |
-|---|---|---|
-| `helloviya-simple` | `scenarios/helloviya-simple` | 2 |
-| `helloviya-advanced` | `scenarios/helloviya-advanced` | 2 |
-| `sas-data-ai-studio` | `scenarios/application-scenarios/sas-data-ai-studio` | 6 |
-| `sas-visual-analytics` | `scenarios/application-scenarios/sas-visual-analytics` | 1 |
+Each scenario represents a specific use case and includes everything needed to configure and validate your SAS Viya environment.
+Ensure that your Viya environment is properly set up with all required content before executing any scenario.
+
+If the required setup is incomplete, the tests may fail.  
+For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
+
+For a cpmlete list of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
 
 # Workload Definitions
 
@@ -55,22 +60,13 @@ mixed, complex and custom workload definitions can be built from these basic def
 | **helloviya-advanced** | helloviya-advanced-wrkld-def.yaml | 1 |
 | **sas-data-ai-studio** | sas-data-ai-studio-wrkld-def.yaml | 1|
 | **sas-visual-analytics** | sas-visual-analytics-wrkld-def.yaml | 1|
-| **all basic workloads** | **1_all-basic-wrkld-def.yaml** | 1|
-| **all basic workloads** | **3_all-basic-wrkld-def.yaml** | 3|
+| **1-all basic workloads** | **1_all-basic-wrkld-def.yaml** | 1|
+| **3-all basic workloads** | **3_all-basic-wrkld-def.yaml** | 1|
+| **sas-viya-cli-batch** | **sas-viya-cli-wrkld-def.yaml** | 1|
 
+Load Test Scenaios
+| **st-loadtests** | **load-test-wrkld-def.yaml** | 1|
 
-
-# Scenarios
-The `scenarios` folder contains the individual use cases used for validation.
-Each scenario bundles the required resources and test scripts necessary for execution.
-Before running the tests, several prerequisites may need to be completed—such as loading data, creating CAS libraries, importing projects, or generating reports.
-Refer to the Resource-Setup section below to finish the pre-requisites before running the tests.
-
-Each scenario represents a specific use case and includes everything needed to configure and validate your SAS Viya environment.
-Ensure that your Viya environment is properly set up with all required content before executing any scenario.
-
-If the required setup is incomplete, the tests may fail.  
-For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
 
 ## Resource-Setup
 
