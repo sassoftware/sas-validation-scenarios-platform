@@ -23,7 +23,7 @@ SAS viya aplications and makes sure applications are alive and well.
 | **runSASprogram_helloviya.py** | Runs sas sleep program for 40 sec | None | helloviya.sas |  72 sec |
 | **createVAReport.py** | Creates a simple VA report using class data set |  class.csv  | None | 24 sec   | 
 
-### sas-data-ai-studio 
+### application-scenarios/sas-data-ai-studio 
 
 Before you run this scenario, please makes sure to go to the resources section and create the SAS Content necessary to run  this scenario. 
 
@@ -37,12 +37,16 @@ Before you run this scenario, please makes sure to go to the resources section a
  |**navigateContentTree.py** | Navigates SAS Server content tree  | None  | None | 40 sec  |
 
 
-### Visual Analytics 
+### applocation-scenarios/sas-visual-analytics 
 
 | testcase        | Details  | data  | SAS Content  |   Approx runtime | 
 |------------------|---------------------------------------------|----------|-------|----- | 
 | **createVaReport.py** | Creates a simple VA report using class data set |  class.csv | None |  24 sec  | 
+|**exploreWarrantyAnalysis.py**| opens and explores various pages and objects in the  WarrantyAnalysis sample report | None | None | |
   
 
+### technology-scenarios/sas-viya-cli
+
+### loadtest-scenarios
 
 
