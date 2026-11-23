@@ -44,13 +44,15 @@ Ensure that your Viya environment is properly set up with all required content b
 If the required setup is incomplete, the tests may fail.  
 For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
 
-For a cpmlete list of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
+For a cpmlete list and details of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
 
 # Workload Definitions
 
 This folder contains the workload-definitions for scenario execution. 
 Each scenario has an associated workload-definition for that scenarios. 
 mixed, complex and custom workload definitions can be built from these basic definitions. 
+
+For a complete list and details of available scenarios under each workload, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
 
 ###   Single Scenario workloads
 
@@ -64,8 +66,9 @@ mixed, complex and custom workload definitions can be built from these basic def
 | **3-all basic workloads** | **3_all-basic-wrkld-def.yaml** | 1|
 | **sas-viya-cli-batch** | **sas-viya-cli-wrkld-def.yaml** | 1|
 
-### Load Test Scenaio workloads
+### Load Test Scenario workloads
 | Scenario         | workload-definitions           | # of concurrent users |
+|-------|---------------------------------------------|----| 
 | **st-loadtests** | **load-test-wrkld-def.yaml** | 10|
 
 
@@ -80,8 +83,6 @@ The tests expects the content that it needs to be in the following location. **I
 **`SAS Content --> Public --> sas-validation-scenarios`** 
 
 They need to be uploaded to the viya system before the tests can be run successfully. 
-
-
 
 Currently the process to load SAS Content is a manual process by the user loading them into their system themselves.
 This step however is going to be automated soon. 
