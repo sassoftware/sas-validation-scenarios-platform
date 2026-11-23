@@ -37,6 +37,10 @@ branch `2026-08-Dev`.
   `required-resources`) added to each scenario's existing `scenario-config.yaml`.
 - Four registered scenarios: `helloviya-simple`, `helloviya-advanced`, `sas-data-ai-studio`,
   `sas-visual-analytics`.
+- Re-added and registered `sas-viya-cli` (`scenarios/technology-scenarios/sas-viya-cli`, entrypoint `hello_cli.py`,
+  workload definition `sas-viya-cli-wrkld-def.yaml`) and the SAS Studio load test `st-loadtests`
+  (`scenarios/loadtest-scenarios`, entrypoint `studio_loadtest.py`, workload definition `st-load-test-wrkld-def.yaml`).
+- `sas-visual-analytics` test `exploreWarrantyAnalysis` (added to `entrypoints`).
 - SAS Data and AI Studio tests from 2026-08-Dev: `executeCopilotChat_1`, `executeCopilotChat_2`,
   `navigateContentTree`, `switchComputeContexts`.
   They depend on the framework's `studio_actions.py`.

@@ -4,6 +4,7 @@ scenario-config:
   runtime: locust
   entrypoints:
     - tests/createVAReport.py
+    - tests/exploreWarrantyAnalysis.py
   workload-definitions:
     - workload-definitions/sas-visual-analytics-wrkld-def.yaml
   required-resources:
