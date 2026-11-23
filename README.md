@@ -52,7 +52,7 @@ This folder contains the workload-definitions for scenario execution.
 Each scenario has an associated workload-definition for that scenarios. 
 mixed, complex and custom workload definitions can be built from these basic definitions. 
 
-###  Scenario workloads
+###   Single Scenario workloads
 
 | Scenario         | workload-definitions           | # of concurrent users |
 |-------|---------------------------------------------|----| 
@@ -64,8 +64,9 @@ mixed, complex and custom workload definitions can be built from these basic def
 | **3-all basic workloads** | **3_all-basic-wrkld-def.yaml** | 1|
 | **sas-viya-cli-batch** | **sas-viya-cli-wrkld-def.yaml** | 1|
 
-Load Test Scenaios
-| **st-loadtests** | **load-test-wrkld-def.yaml** | 1|
+### Load Test Scenaio workloads
+| Scenario         | workload-definitions           | # of concurrent users |
+| **st-loadtests** | **load-test-wrkld-def.yaml** | 10|
 
 
 ## Resource-Setup
