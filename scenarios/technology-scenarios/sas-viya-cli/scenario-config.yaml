@@ -3,11 +3,11 @@ scenario-config:
   display-name: SAS Viya CLI command line interface
   runtime: locust
   entrypoints:
-    - tests/st-loadtests.py
+    - tests/hello_cli.py
   workload-definitions:
-    - workload-definitions/load-test-wrkld-def.yaml
-  required-resources:
-  name: st-loadtests
+    - workload-definitions/sas-viya-cli-wrkld-def.yaml
+  required-resources: []
+  name: sas-viya-cli
   description: SAS Viya CLI command line interface
   dependencies:
     # List of resources the needed as part of the config map generation.

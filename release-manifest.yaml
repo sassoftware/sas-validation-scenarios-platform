@@ -1,7 +1,7 @@
 schema-version: "1"
 name: platform-scenarios
-version: "2026.09"
-viya-cadence: "2026.09"
+version: "2026.08"
+viya-cadence: "2026.08"
 repository: aat/sas-validation-scenarios-platform
 
 scenarios:
@@ -13,3 +13,7 @@ scenarios:
     path: scenarios/application-scenarios/sas-data-ai-studio
   - id: sas-visual-analytics
     path: scenarios/application-scenarios/sas-visual-analytics
+  - id: sas-viya-cli
+    path: scenarios/technology-scenarios/sas-viya-cli
+  - id: st-loadtests
+    path: scenarios/loadtest-scenarios

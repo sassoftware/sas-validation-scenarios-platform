@@ -3,10 +3,10 @@ scenario-config:
   display-name: SAS Studio Load Tests
   runtime: locust
   entrypoints:
-    - tests/st-loadtests.py
+    - tests/studio_loadtest.py
   workload-definitions:
-    - workload-definitions/load-test-wrkld-def.yaml
-  required-resources:
+    - workload-definitions/st-load-test-wrkld-def.yaml
+  required-resources: []
   name: st-loadtests
   description: SAS Studio scenarios
   dependencies:
