@@ -3,7 +3,7 @@
 This is the platform package for the SAS Validation scenarios. 
 
 > [!NOTE]
-> This branch of the project is optimized for **2026.08 Viya 4 deployments.**
+> This branch of the project is optimized for **2026.09 Viya 4 deployments.**
 
 
 The [sas-validation-scenarios](https://github.com/sassoftware/sas-validation-scenarios) execution framework consumes this package as a **plugin**. 
