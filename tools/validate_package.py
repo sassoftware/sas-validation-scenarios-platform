@@ -1,6 +1,7 @@
-#!/usr/bin/env python3
 # Copyright © 2026, SAS Institute Inc., Cary, NC, USA.  All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
+
+#!/usr/bin/env python3
 
 """Validate the scenario package in this repository.
 
