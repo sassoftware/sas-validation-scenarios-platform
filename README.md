@@ -93,6 +93,31 @@ This step however is going to be automated soon.
 | dataflows|SAS Studio Flows (Use SAS Studio to upload)  | SAS Content --> Public --> sas-validation-scenarios |  
 | sas_program | sas programs (Use SAS Studio to upload)  | SAS Content--> Public --> sas-validation-scenarios 
 
+## License
+This project is licensed under the [Apache 2.0 License](LICENSE).
+
+## Contributing
+Maintainers are accepting patches and contributions to this project.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details about submitting contributions to this project.
+
+## Third-Party Dependencies
+This project uses the following direct open source dependencies declared in `pyproject.toml`.
+
+| Dependency | Use | License |
+| ---------- | --- | ------- |
+| [setuptools](https://pypi.org/project/setuptools/) | Build system | [MIT](https://github.com/pypa/setuptools/blob/main/LICENSE) |
+| [deepmerge](https://pypi.org/project/deepmerge/) | Runtime | [MIT](https://github.com/toumorokoshi/deepmerge/blob/master/LICENSE) |
+| [kubernetes](https://pypi.org/project/kubernetes/) | Runtime | [Apache License 2.0](https://github.com/kubernetes-client/python/blob/master/LICENSE) |
+| [platformdirs](https://pypi.org/project/platformdirs/) | Runtime | [MIT](https://github.com/tox-dev/platformdirs/blob/main/LICENSE) |
+| [psutil](https://pypi.org/project/psutil/) | Runtime | [BSD 3-Clause](https://github.com/giampaolo/psutil/blob/master/LICENSE) |
+| [PyYAML](https://pypi.org/project/PyYAML/) | Runtime | [MIT](https://github.com/yaml/pyyaml/blob/main/LICENSE) |
+| [Typer](https://pypi.org/project/typer/) | Runtime | [MIT](https://github.com/fastapi/typer/blob/master/LICENSE) |
+| [Locust](https://locust.io/) | Optional `local` extra | [MIT](https://github.com/locustio/locust/blob/master/LICENSE) |
+| [Locust Plugins](https://github.com/SvenskaSpel/locust-plugins) | Optional `local` extra | [Apache License 2.0](https://github.com/SvenskaSpel/locust-plugins/blob/master/LICENSE) |
+| [Playwright](https://playwright.dev/python/) | Optional `local` extra | [Apache License 2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) |
+| [python-dotenv](https://pypi.org/project/python-dotenv/) | Optional `local` extra | [BSD 3-Clause](https://github.com/theskumar/python-dotenv/blob/main/LICENSE) |
+
+This list covers direct dependencies; transitive dependencies are governed by their respective licenses.
 
 
 
