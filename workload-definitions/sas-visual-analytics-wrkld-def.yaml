@@ -25,3 +25,12 @@ workload-definitions:
             spawn-rate: 3
             iterations: 1
             worker-replicas: 1
+          - name: explore-retail-insights
+            scenario-config: application-scenarios/sas-visual-analytics/scenario-config.yaml
+            path: application-scenarios/sas-visual-analytics/tests
+            task: exploreRetailInsights.py
+            csv: stats.csv
+            users: 1
+            spawn-rate: 3
+            iterations: 1
+            worker-replicas: 1
