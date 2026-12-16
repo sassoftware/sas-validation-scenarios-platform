@@ -37,4 +37,7 @@ scenario-config:
       file: scenario_utils.py
     - type: plugin-common
       path: scenarios/common
-      file: common_epu.py          
+      file: common_epu.py
+    - type: plugin-common
+      path: scenarios/common
+      file: va_actions.py            

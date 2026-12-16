@@ -39,3 +39,6 @@ scenario-config:
     - type: plugin-common
       path: scenarios/common
       file: studio_actions.py  
+    - type: plugin-common
+      path: scenarios/common
+      file: va_actions.py  

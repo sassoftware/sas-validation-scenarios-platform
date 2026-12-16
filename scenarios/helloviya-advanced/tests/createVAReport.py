@@ -1,6 +1,8 @@
 # Copyright © 2026, SAS Institute Inc., Cary, NC, USA.  All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+from datetime import datetime
+
 from events import *
 from auth import *
 from exception import *
@@ -81,26 +83,39 @@ class createVAReport(PlaywrightUser):
                 await expect(page.get_by_test_id("appLayout-data-tabItem").locator("use")).to_be_visible()
                 self.logger.info(f"Finished Creating New Report and Adding Data")
             except:
-                await exception_handling("Failed to Create New Report and Adding Data", user)
+                await exception_handling("Failed to Create New Report and Adding Data", self.user)
                 raise
 
         async with event(self, "04: Saving the New report"):
             try:
-                self.logger.info(f"Start: Saving MyVA_Report Report")
+                self.logger.info("Start: Saving MyVA_Report Report")
+
                 await page.get_by_test_id("appMenuButton-button").click()
                 await page.get_by_test_id("appMenu-saveAs-text").click()
-                await page.get_by_label("Folder tree").get_by_text("My Folder").dblclick()
-                await page.get_by_label("Name:", exact=True).click()
-                # create file name
+
+                # Scope everything to the Save As dialog
+                save_as_dialog = page.get_by_label("Save As", exact=True)
+                await save_as_dialog.wait_for(state="visible")
+
+                await save_as_dialog.get_by_label("Folder tree").get_by_text("My Folder").dblclick()
+
+                # Create file name
                 timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
                 filename = f"MyVA_Report_{timestamp}"
-                await page.get_by_label("Name:", exact=True).fill(filename)
-                await page.get_by_role("button", name="Save", exact=True).click()
+
+                name_field = save_as_dialog.get_by_label("Name:", exact=True)
+                await name_field.click()
+                await name_field.fill(filename)
+
+                # Click the Save button inside the dialog (not the toolbar one)
+                await save_as_dialog.get_by_role("button", name="Save", exact=True).click()
+
+                self.logger.info(f"Saved report as {filename}")
                 await expect(page.get_by_text("Saving")).to_be_hidden()
                 await expect(page.get_by_test_id("appMenuButton-button")).to_be_visible()
                 self.logger.info(f"Finished Saving MyVA_Report Report")
             except:
-                await exception_handling("Failed to Save MyVA_Report Report", user)
+                await exception_handling("Failed to Save MyVA_Report Report", self.user)
                 raise
 
         async with event(self, "05: Closing New VA Report"):
@@ -110,7 +125,7 @@ class createVAReport(PlaywrightUser):
                 await page.get_by_test_id("appMenu-closeReport-text").click()
                 self.logger.info(f"Finished Closing New VA Report")
             except:
-                await exception_handling("Failed to Close New VA Report", user)
+                await exception_handling("Failed to Close New VA Report", self.user)
                 raise
 
         async with event(self, "06: Logging Out"):
@@ -122,5 +137,5 @@ class createVAReport(PlaywrightUser):
                 self.logger.info(f"Finished Logging Out of VA")
                 self.logger.info(f"TESTS FINISHED")
             except:
-                await exception_handling("Failed to Log Out of VA", user)
+                await exception_handling("Failed to Log Out of VA", self.user)
                 raise
