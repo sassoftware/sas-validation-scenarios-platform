@@ -46,7 +46,7 @@ For example, running a **Visual Analytics** test case without the associated rep
 
 For a complete list and details of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
 
-Also refer to the [Resource-Setup](##resource-setup) section below to add viya content to your viya system that some of the scenarios may need as a pre-requisite. 
+Also refer to the [Resource-Setup](#resource-setup) section below to add viya content to your viya system that some of the scenarios may need as a pre-requisite. 
 
 # Workload Definitions
 
