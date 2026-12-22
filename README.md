@@ -3,7 +3,7 @@
 This is the platform package for the SAS Validation scenarios. 
 
 > [!NOTE]
-> This branch of the project is optimized for **2026.10 Viya 4 deployments.**
+> This branch of the project is optimized for **2026.11 Viya 4 deployments.**
 
 
 The [sas-validation-scenarios](https://github.com/sassoftware/sas-validation-scenarios) execution framework consumes this package as a **plugin**. 
@@ -44,7 +44,9 @@ Ensure that your Viya environment is properly set up with all required content b
 If the required setup is incomplete, the tests may fail.  
 For example, running a **Visual Analytics** test case without the associated reports, data sources, formats, or dependent objects will result in errors during execution.
 
-For a cpmlete list and details of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
+For a complete list and details of available scenarios, refer to [LIST OF AVAILABLE SCENARIOS](./documentation/AVAILABLE-SCENARIOS.md)
+
+Also refer to the [Resource-Setup](##Resource-Setup) section below to add viya content to your viya system that some of the scenarios may need as a pre-requisite. 
 
 # Workload Definitions
 
